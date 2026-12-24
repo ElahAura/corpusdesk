@@ -1,0 +1,455 @@
+{
+  "dataset": "evaluation/data/pilot.jsonl",
+  "sentence_count": 10,
+  "engines": [
+    {
+      "engine": "custom",
+      "version": "1.0.0",
+      "sentences": 10,
+      "conventions": {
+        "orthographic": {
+          "boundary_scores": {
+            "true_positives": 16,
+            "false_positives": 10,
+            "false_negatives": 0,
+            "precision": 0.6153846153846154,
+            "recall": 1.0,
+            "f1": 0.761904761904762
+          },
+          "span_scores": {
+            "true_positives": 61,
+            "false_positives": 14,
+            "false_negatives": 4,
+            "precision": 0.8133333333333334,
+            "recall": 0.9384615384615385,
+            "f1": 0.8714285714285714
+          },
+          "exact_sentence_matches": 7,
+          "exact_sentence_agreement": 0.7,
+          "predicted_token_count": 75,
+          "reference_token_count": 65,
+          "disagreements": [
+            {
+              "id": "P005",
+              "category": "abbreviation",
+              "text": "Dr. Smith travelled to the U.K. yesterday.",
+              "predicted": [
+                "Dr",
+                ".",
+                "Smith",
+                "travelled",
+                "to",
+                "the",
+                "U",
+                ".",
+                "K",
+                ".",
+                "yesterday",
+                "."
+              ],
+              "reference": [
+                "Dr.",
+                "Smith",
+                "travelled",
+                "to",
+                "the",
+                "U.K.",
+                "yesterday",
+                "."
+              ]
+            },
+            {
+              "id": "P006",
+              "category": "number",
+              "text": "The total cost was $1,250.75.",
+              "predicted": [
+                "The",
+                "total",
+                "cost",
+                "was",
+                "$",
+                "1",
+                ",",
+                "250.75",
+                "."
+              ],
+              "reference": [
+                "The",
+                "total",
+                "cost",
+                "was",
+                "$",
+                "1,250.75",
+                "."
+              ]
+            },
+            {
+              "id": "P009",
+              "category": "technical",
+              "text": "Contact research@example.org for details.",
+              "predicted": [
+                "Contact",
+                "research",
+                "@",
+                "example",
+                ".",
+                "org",
+                "for",
+                "details",
+                "."
+              ],
+              "reference": [
+                "Contact",
+                "research@example.org",
+                "for",
+                "details",
+                "."
+              ]
+            }
+          ]
+        },
+        "grammatical": {
+          "boundary_scores": {
+            "true_positives": 16,
+            "false_positives": 10,
+            "false_negatives": 9,
+            "precision": 0.6153846153846154,
+            "recall": 0.64,
+            "f1": 0.6274509803921569
+          },
+          "span_scores": {
+            "true_positives": 54,
+            "false_positives": 21,
+            "false_negatives": 20,
+            "precision": 0.72,
+            "recall": 0.7297297297297297,
+            "f1": 0.7248322147651007
+          },
+          "exact_sentence_matches": 3,
+          "exact_sentence_agreement": 0.3,
+          "predicted_token_count": 75,
+          "reference_token_count": 74,
+          "disagreements": [
+            {
+              "id": "P002",
+              "category": "contraction",
+              "text": "She'll explain why they haven't arrived.",
+              "predicted": [
+                "She'll",
+                "explain",
+                "why",
+                "they",
+                "haven't",
+                "arrived",
+                "."
+              ],
+              "reference": [
+                "She",
+                "'ll",
+                "explain",
+                "why",
+                "they",
+                "have",
+                "n't",
+                "arrived",
+                "."
+              ]
+            },
+            {
+              "id": "P003",
+              "category": "possessive",
+              "text": "The student's notebook disappeared.",
+              "predicted": [
+                "The",
+                "student's",
+                "notebook",
+                "disappeared",
+                "."
+              ],
+              "reference": [
+                "The",
+                "student",
+                "'s",
+                "notebook",
+                "disappeared",
+                "."
+              ]
+            },
+            {
+              "id": "P004",
+              "category": "hyphenation",
+              "text": "A long-term study requires careful planning.",
+              "predicted": [
+                "A",
+                "long-term",
+                "study",
+                "requires",
+                "careful",
+                "planning",
+                "."
+              ],
+              "reference": [
+                "A",
+                "long",
+                "-",
+                "term",
+                "study",
+                "requires",
+                "careful",
+                "planning",
+                "."
+              ]
+            },
+            {
+              "id": "P005",
+              "category": "abbreviation",
+              "text": "Dr. Smith travelled to the U.K. yesterday.",
+              "predicted": [
+                "Dr",
+                ".",
+                "Smith",
+                "travelled",
+                "to",
+                "the",
+                "U",
+                ".",
+                "K",
+                ".",
+                "yesterday",
+                "."
+              ],
+              "reference": [
+                "Dr.",
+                "Smith",
+                "travelled",
+                "to",
+                "the",
+                "U.K.",
+                "yesterday",
+                "."
+              ]
+            },
+            {
+              "id": "P006",
+              "category": "number",
+              "text": "The total cost was $1,250.75.",
+              "predicted": [
+                "The",
+                "total",
+                "cost",
+                "was",
+                "$",
+                "1",
+                ",",
+                "250.75",
+                "."
+              ],
+              "reference": [
+                "The",
+                "total",
+                "cost",
+                "was",
+                "$",
+                "1,250.75",
+                "."
+              ]
+            },
+            {
+              "id": "P009",
+              "category": "technical",
+              "text": "Contact research@example.org for details.",
+              "predicted": [
+                "Contact",
+                "research",
+                "@",
+                "example",
+                ".",
+                "org",
+                "for",
+                "details",
+                "."
+              ],
+              "reference": [
+                "Contact",
+                "research@example.org",
+                "for",
+                "details",
+                "."
+              ]
+            },
+            {
+              "id": "P010",
+              "category": "mixed",
+              "text": "O'Neill's co-author won't attend.",
+              "predicted": [
+                "O'Neill's",
+                "co-author",
+                "won't",
+                "attend",
+                "."
+              ],
+              "reference": [
+                "O'Neill",
+                "'s",
+                "co",
+                "-",
+                "author",
+                "wo",
+                "n't",
+                "attend",
+                "."
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "engine": "spacy",
+      "version": "3.8.21",
+      "sentences": 10,
+      "conventions": {
+        "orthographic": {
+          "boundary_scores": {
+            "true_positives": 16,
+            "false_positives": 9,
+            "false_negatives": 0,
+            "precision": 0.64,
+            "recall": 1.0,
+            "f1": 0.7804878048780487
+          },
+          "span_scores": {
+            "true_positives": 58,
+            "false_positives": 16,
+            "false_negatives": 7,
+            "precision": 0.7837837837837838,
+            "recall": 0.8923076923076924,
+            "f1": 0.8345323741007195
+          },
+          "exact_sentence_matches": 6,
+          "exact_sentence_agreement": 0.6,
+          "predicted_token_count": 74,
+          "reference_token_count": 65,
+          "disagreements": [
+            {
+              "id": "P002",
+              "category": "contraction",
+              "text": "She'll explain why they haven't arrived.",
+              "predicted": [
+                "She",
+                "'ll",
+                "explain",
+                "why",
+                "they",
+                "have",
+                "n't",
+                "arrived",
+                "."
+              ],
+              "reference": [
+                "She'll",
+                "explain",
+                "why",
+                "they",
+                "haven't",
+                "arrived",
+                "."
+              ]
+            },
+            {
+              "id": "P003",
+              "category": "possessive",
+              "text": "The student's notebook disappeared.",
+              "predicted": [
+                "The",
+                "student",
+                "'s",
+                "notebook",
+                "disappeared",
+                "."
+              ],
+              "reference": [
+                "The",
+                "student's",
+                "notebook",
+                "disappeared",
+                "."
+              ]
+            },
+            {
+              "id": "P004",
+              "category": "hyphenation",
+              "text": "A long-term study requires careful planning.",
+              "predicted": [
+                "A",
+                "long",
+                "-",
+                "term",
+                "study",
+                "requires",
+                "careful",
+                "planning",
+                "."
+              ],
+              "reference": [
+                "A",
+                "long-term",
+                "study",
+                "requires",
+                "careful",
+                "planning",
+                "."
+              ]
+            },
+            {
+              "id": "P010",
+              "category": "mixed",
+              "text": "O'Neill's co-author won't attend.",
+              "predicted": [
+                "O'Neill",
+                "'s",
+                "co",
+                "-",
+                "author",
+                "wo",
+                "n't",
+                "attend",
+                "."
+              ],
+              "reference": [
+                "O'Neill's",
+                "co-author",
+                "won't",
+                "attend",
+                "."
+              ]
+            }
+          ]
+        },
+        "grammatical": {
+          "boundary_scores": {
+            "true_positives": 25,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "span_scores": {
+            "true_positives": 74,
+            "false_positives": 0,
+            "false_negatives": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "exact_sentence_matches": 10,
+          "exact_sentence_agreement": 1.0,
+          "predicted_token_count": 74,
+          "reference_token_count": 74,
+          "disagreements": []
+        }
+      }
+    }
+  ]
+}
