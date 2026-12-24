@@ -1,0 +1,219 @@
+"""Integration tests for the CorpusDesk web interface."""
+
+# AI-assisted web integration and upload validation tests.
+
+from io import BytesIO
+
+import pytest
+
+from corpusdesk.web import create_app, MAX_FILE_BYTES
+
+from corpusdesk.corpus import (
+    create_corpus,
+    list_corpora,
+    list_documents,
+    get_document,
+)
+
+
+@pytest.fixture
+def app(tmp_path):
+
+    return create_app({
+        "TESTING": True,
+        "DATABASE": tmp_path / "test.db",
+        "SECRET_KEY": "test-only-key",
+    })
+
+
+@pytest.fixture
+def client(app):
+
+    client = app.test_client()
+
+    client.get("/")
+
+    return client
+
+
+@pytest.fixture
+def csrf(client):
+
+    with client.session_transaction() as session:
+        return session["csrf_token"]
+
+
+@pytest.fixture
+def corpus_id(app):
+
+    return create_corpus(
+        "Test Corpus",
+        db_path=app.config["DATABASE"],
+    )
+
+
+def test_home(client):
+
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert b"My Corpora" in response.data
+    assert b"csrf_token" in response.data
+
+
+def test_create_corpus(client, app, csrf):
+
+    response = client.post(
+        "/corpora",
+        data={
+            "name": "Academic English",
+            "description": "Research documents",
+            "csrf_token": csrf,
+        },
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert b"Academic English" in response.data
+    assert len(list_corpora(app.config["DATABASE"])) == 1
+
+
+def test_empty_corpus_name(client, app, csrf):
+
+    response = client.post(
+        "/corpora",
+        data={
+            "name": "",
+            "csrf_token": csrf,
+        },
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert list_corpora(app.config["DATABASE"]) == []
+
+
+def test_upload_document(client, app, corpus_id, csrf):
+
+    text = "Café matters.\r\n"
+
+    response = client.post(
+        f"/corpora/{corpus_id}/documents",
+        data={
+            "title": "Example Document",
+            "engine": "custom",
+            "csrf_token": csrf,
+            "file": (
+                BytesIO(text.encode("utf-8")),
+                "example.txt",
+            ),
+        },
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert b"Token inspector" in response.data
+
+    documents = list_documents(
+        corpus_id,
+        app.config["DATABASE"],
+    )
+
+    assert len(documents) == 1
+    assert documents[0]["token_count"] == 3
+
+    document = get_document(
+        documents[0]["document_id"],
+        app.config["DATABASE"],
+    )
+
+    assert document["content"] == text
+
+
+@pytest.mark.parametrize(
+    "filename, content",
+    [
+        ("invalid.txt", b"\xff"),
+        ("invalid.csv", b"Language"),
+        ("oversized.txt", b"a" * (MAX_FILE_BYTES + 1)),
+        ("empty.txt", b""),
+    ],
+)
+def test_invalid_upload(
+    client,
+    app,
+    corpus_id,
+    csrf,
+    filename,
+    content,
+):
+
+    response = client.post(
+        f"/corpora/{corpus_id}/documents",
+        data={
+            "title": "Invalid Document",
+            "csrf_token": csrf,
+            "file": (BytesIO(content), filename),
+        },
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+
+    assert list_documents(
+        corpus_id,
+        app.config["DATABASE"],
+    ) == []
+
+
+def test_csrf_protection(client, app):
+
+    response = client.post(
+        "/corpora",
+        data={"name": "Invalid Request"},
+    )
+
+    assert response.status_code == 400
+
+    assert list_corpora(app.config["DATABASE"]) == []
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/corpora/999",
+        "/documents/999",
+    ],
+)
+def test_missing_pages(client, path):
+
+    assert client.get(path).status_code == 404
+
+
+def test_invalid_engine(
+    client,
+    app,
+    corpus_id,
+    csrf,
+):
+
+    response = client.post(
+        f"/corpora/{corpus_id}/documents",
+        data={
+            "title": "Invalid Engine",
+            "engine": "unknown",
+            "csrf_token": csrf,
+            "file": (
+                BytesIO(b"Language matters."),
+                "example.txt",
+            ),
+        },
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+
+    assert list_documents(
+        corpus_id,
+        app.config["DATABASE"],
+    ) == []

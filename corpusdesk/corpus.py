@@ -347,3 +347,49 @@ def delete_document(
             )
 
             return cursor.rowcount > 0
+def get_corpus(corpus_id, db_path=DEFAULT_DB_PATH):
+    """Retrieve an individual corpus."""
+
+    with closing(get_connection(db_path)) as connection:
+
+        row = connection.execute(
+            """
+            SELECT *
+            FROM corpora
+            WHERE corpus_id = ?
+            """,
+            (corpus_id,),
+        ).fetchone()
+
+        return dict(row) if row else None
+
+
+def list_document_tokens(
+    document_id,
+    limit=100,
+    db_path=DEFAULT_DB_PATH,
+):
+    """Retrieve an ordered preview of document tokens."""
+
+    with closing(get_connection(db_path)) as connection:
+
+        rows = connection.execute(
+            """
+            SELECT
+                t.position,
+                t.original_form,
+                v.normalized_form,
+                t.token_kind,
+                t.char_start,
+                t.char_end
+            FROM tokens AS t
+            JOIN vocabulary AS v
+                ON t.word_id = v.word_id
+            WHERE t.document_id = ?
+            ORDER BY t.position
+            LIMIT ?
+            """,
+            (document_id, limit),
+        ).fetchall()
+
+        return [dict(row) for row in rows]

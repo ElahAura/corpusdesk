@@ -1,0 +1,299 @@
+/* AI-assisted initial responsive stylesheet. */
+
+:root {
+    --navy: #192a40;
+    --blue: #285589;
+    --background: #f4f6fa;
+    --surface: #ffffff;
+    --text: #243247;
+    --muted: #64748b;
+    --border: #dce3ec;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    display: flex;
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+.sidebar {
+    width: 245px;
+    flex-shrink: 0;
+    background: var(--navy);
+    color: white;
+    padding: 28px 22px;
+    display: flex;
+    flex-direction: column;
+}
+
+.brand {
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+.brand-description {
+    font-size: 13px;
+    color: #b1bed0;
+}
+
+nav {
+    margin-top: 35px;
+}
+
+.nav-label {
+    font-size: 11px;
+    color: #b1bed0;
+    letter-spacing: 1.5px;
+}
+
+nav a {
+    display: block;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    background: #304763;
+    color: white;
+    text-decoration: none;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: 40px;
+    font-size: 11px;
+    color: #b1bed0;
+}
+
+.workspace {
+    width: 100%;
+    min-width: 0;
+    max-width: 1300px;
+    padding: 40px;
+}
+
+.page-header {
+    margin-bottom: 28px;
+}
+
+.eyebrow {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+h1 {
+    font-size: 34px;
+    letter-spacing: -1px;
+    margin: 5px 0;
+    overflow-wrap: anywhere;
+}
+
+h2 {
+    margin-top: 0;
+    font-size: 19px;
+}
+
+h3 {
+    font-size: 16px;
+    margin: 0;
+}
+
+p {
+    color: var(--muted);
+}
+
+.panel, .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+}
+
+.panel {
+    margin-bottom: 24px;
+}
+
+.metrics, .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.metrics {
+    margin-bottom: 24px;
+}
+
+.metric span {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.metric strong {
+    display: block;
+    font-size: 32px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 16px;
+    margin-bottom: 6px;
+}
+
+input, textarea, select {
+    display: block;
+    width: 100%;
+    padding: 11px;
+    font: inherit;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: white;
+    color: var(--text);
+}
+
+textarea {
+    resize: vertical;
+}
+
+button {
+    margin-top: 20px;
+    padding: 11px 20px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--blue);
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:hover {
+    background: var(--navy);
+}
+
+a {
+    color: var(--blue);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+}
+
+.corpus-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.corpus-item p {
+    margin: 4px 0 0;
+    font-size: 13px;
+}
+
+.corpus-item span, .hint, .back-link {
+    font-size: 13px;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 14px;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+th {
+    background: #f8fafc;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.metadata {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: 10px;
+    font-size: 14px;
+}
+
+dt {
+    color: var(--muted);
+}
+
+dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.document-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: Georgia, serif;
+    line-height: 1.9;
+}
+
+.notice {
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+}
+
+.notice.success {
+    background: #e8f5ee;
+    color: #166534;
+}
+
+.notice.error {
+    background: #fce8e8;
+    color: #991b1b;
+}
+
+@media (max-width: 800px) {
+    body {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 20px;
+    }
+
+    .sidebar-footer {
+        display: none;
+    }
+
+    .workspace {
+        padding: 20px;
+    }
+
+    .form-grid, .metadata {
+        grid-template-columns: 1fr;
+    }
+}

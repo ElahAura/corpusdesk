@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{# AI-assisted initial document inspection template. #}
+
+{% block title %}{{ document.title }} | CorpusDesk{% endblock %}
+
+{% block content %}
+
+<a class="back-link"
+   href="{{ url_for(
+       'corpus_detail',
+       corpus_id=document.corpus_id
+   ) }}">
+    ← Return to corpus
+</a>
+
+<header class="page-header">
+
+    <p class="eyebrow">DOCUMENT INSPECTOR</p>
+
+    <h1>{{ document.title }}</h1>
+
+</header>
+
+<section class="panel">
+
+    <h2>Metadata and provenance</h2>
+
+    <dl class="metadata">
+
+        <dt>Author</dt>
+        <dd>{{ document.author or 'Not specified' }}</dd>
+
+        <dt>Genre</dt>
+        <dd>{{ document.genre or 'Not specified' }}</dd>
+
+        <dt>Source</dt>
+        <dd>{{ document.source or 'Not specified' }}</dd>
+
+        <dt>Processing engine</dt>
+        <dd>{{ document.engine or 'Unknown' }}</dd>
+
+        <dt>Engine version</dt>
+        <dd>{{ document.engine_version or 'Unknown' }}</dd>
+
+        <dt>Processing policy</dt>
+        <dd>{{ document.policy_version or 'Unknown' }}</dd>
+
+        <dt>Unicode version</dt>
+        <dd>{{ document.unicode_version or 'Unknown' }}</dd>
+
+    </dl>
+
+</section>
+
+<section class="panel">
+
+    <h2>Original text</h2>
+
+    <div class="document-text">{{ document.content[:4000] }}</div>
+
+    {% if document.content | length > 4000 %}
+        <p class="hint">Showing the first 4,000 characters.</p>
+    {% endif %}
+
+</section>
+
+<section class="panel">
+
+    <h2>Token inspector</h2>
+
+    <p class="hint">Showing up to the first 100 tokens.</p>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Position</th>
+                    <th>Original</th>
+                    <th>Normalised</th>
+                    <th>Category</th>
+                    <th>Start</th>
+                    <th>End</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for token in tokens %}
+
+                <tr>
+                    <td>{{ token.position }}</td>
+                    <td>{{ token.original_form }}</td>
+                    <td>{{ token.normalized_form }}</td>
+                    <td>{{ token.token_kind }}</td>
+                    <td>{{ token.char_start }}</td>
+                    <td>{{ token.char_end }}</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

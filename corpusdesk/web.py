@@ -1,0 +1,252 @@
+"""Flask web interface for CorpusDesk."""
+
+# AI-assisted application factory, request handling,
+# upload validation and CSRF protection.
+
+import os
+import secrets
+
+from importlib.util import find_spec
+from pathlib import Path
+
+from flask import (
+    Flask,
+    abort,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
+
+from corpusdesk.database import (
+    DEFAULT_DB_PATH,
+    init_db,
+)
+
+from corpusdesk.corpus import (
+    create_corpus,
+    list_corpora,
+    get_corpus,
+    import_document,
+    list_documents,
+    get_document,
+    list_document_tokens,
+)
+
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+MAX_FILE_BYTES = 512 * 1024
+
+
+def create_app(test_config=None):
+    """Create and configure the CorpusDesk application."""
+
+    app = Flask(
+        __name__,
+        template_folder=str(PROJECT_ROOT / "templates"),
+        static_folder=str(PROJECT_ROOT / "static"),
+    )
+
+    app.config.from_mapping(
+        DATABASE=DEFAULT_DB_PATH,
+        SECRET_KEY=(
+            os.environ.get("CORPUSDESK_SECRET_KEY")
+            or secrets.token_hex(32)
+        ),
+        MAX_CONTENT_LENGTH=2 * 1024 * 1024,
+        SESSION_COOKIE_SAMESITE="Lax",
+    )
+
+    if test_config is not None:
+        app.config.update(test_config)
+
+    init_db(app.config["DATABASE"])
+
+    spacy_available = find_spec("spacy") is not None
+
+    @app.context_processor
+    def inject_template_values():
+
+        if "csrf_token" not in session:
+            session["csrf_token"] = secrets.token_hex(32)
+
+        return {
+            "csrf_token": session["csrf_token"],
+            "spacy_available": spacy_available,
+        }
+
+    @app.before_request
+    def validate_csrf():
+
+        if request.method == "POST":
+
+            expected = session.get("csrf_token", "")
+            supplied = request.form.get("csrf_token", "")
+
+            if not expected or not secrets.compare_digest(
+                expected.encode("utf-8"),
+                supplied.encode("utf-8"),
+            ):
+                abort(400, "Invalid form token. Reload the page.")
+
+    @app.get("/")
+    def index():
+
+        corpora = list_corpora(app.config["DATABASE"])
+
+        return render_template(
+            "index.html",
+            corpora=corpora,
+        )
+
+    @app.post("/corpora")
+    def create_corpus_route():
+
+        try:
+
+            corpus_id = create_corpus(
+                name=request.form.get("name", ""),
+                description=request.form.get("description"),
+                db_path=app.config["DATABASE"],
+            )
+
+        except ValueError as exc:
+
+            flash(str(exc), "error")
+
+            return redirect(url_for("index"), code=303)
+
+        flash("Corpus created successfully.", "success")
+
+        return redirect(
+            url_for(
+                "corpus_detail",
+                corpus_id=corpus_id,
+            ),
+            code=303,
+        )
+
+    @app.get("/corpora/<int:corpus_id>")
+    def corpus_detail(corpus_id):
+
+        corpus = get_corpus(
+            corpus_id,
+            app.config["DATABASE"],
+        )
+
+        if corpus is None:
+            abort(404)
+
+        documents = list_documents(
+            corpus_id,
+            app.config["DATABASE"],
+        )
+
+        return render_template(
+            "corpus.html",
+            corpus=corpus,
+            documents=documents,
+        )
+
+    @app.post("/corpora/<int:corpus_id>/documents")
+    def upload_document(corpus_id):
+
+        if get_corpus(
+            corpus_id,
+            app.config["DATABASE"],
+        ) is None:
+            abort(404)
+
+        try:
+
+            uploaded = request.files.get("file")
+
+            if uploaded is None or not uploaded.filename:
+                raise ValueError("Select a text file.")
+
+            if not uploaded.filename.lower().endswith(".txt"):
+                raise ValueError("Only .txt files are supported.")
+
+            raw = uploaded.stream.read(MAX_FILE_BYTES + 1)
+
+            if len(raw) > MAX_FILE_BYTES:
+                raise ValueError(
+                    "Text files must not exceed 512 KiB."
+                )
+
+            try:
+                content = raw.decode("utf-8-sig")
+
+            except UnicodeDecodeError as exc:
+                raise ValueError(
+                    "The file must use UTF-8 encoding."
+                ) from exc
+
+            engine = request.form.get("engine", "custom")
+
+            if engine not in {"custom", "spacy"}:
+                raise ValueError("Unsupported processing engine.")
+
+            if engine == "spacy" and not spacy_available:
+                raise ValueError("spaCy is not installed.")
+
+            document_id = import_document(
+                corpus_id=corpus_id,
+                title=request.form.get("title", ""),
+                content=content,
+                author=request.form.get("author") or None,
+                genre=request.form.get("genre") or None,
+                source=request.form.get("source") or None,
+                engine=engine,
+                db_path=app.config["DATABASE"],
+            )
+
+        except ValueError as exc:
+
+            flash(str(exc), "error")
+
+            return redirect(
+                url_for(
+                    "corpus_detail",
+                    corpus_id=corpus_id,
+                ),
+                code=303,
+            )
+
+        flash("Document imported successfully.", "success")
+
+        return redirect(
+            url_for(
+                "document_detail",
+                document_id=document_id,
+            ),
+            code=303,
+        )
+
+    @app.get("/documents/<int:document_id>")
+    def document_detail(document_id):
+
+        document = get_document(
+            document_id,
+            app.config["DATABASE"],
+        )
+
+        if document is None:
+            abort(404)
+
+        tokens = list_document_tokens(
+            document_id,
+            limit=100,
+            db_path=app.config["DATABASE"],
+        )
+
+        return render_template(
+            "document.html",
+            document=document,
+            tokens=tokens,
+        )
+
+    return app

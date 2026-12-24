@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{# AI-assisted initial corpus dashboard template. #}
+
+{% block title %}My Corpora | CorpusDesk{% endblock %}
+
+{% block content %}
+
+<header class="page-header">
+    <p class="eyebrow">RESEARCH WORKSPACE</p>
+
+    <h1>My Corpora</h1>
+
+    <p>Organise and explore your linguistic datasets.</p>
+</header>
+
+<section class="metrics">
+
+    <article class="metric">
+        <span>Corpora</span>
+        <strong>{{ corpora | length }}</strong>
+    </article>
+
+    <article class="metric">
+        <span>Documents</span>
+        <strong>
+            {{ corpora | sum(attribute='document_count') }}
+        </strong>
+    </article>
+
+</section>
+
+<section class="panel">
+
+    <h2>Create a corpus</h2>
+
+    <form method="post"
+          action="{{ url_for('create_corpus_route') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token }}">
+
+        <label for="name">Corpus name</label>
+
+        <input id="name"
+               name="name"
+               placeholder="e.g. Academic English Corpus"
+               required>
+
+        <label for="description">Description</label>
+
+        <textarea id="description"
+                  name="description"
+                  rows="3"
+                  placeholder="Describe your dataset"></textarea>
+
+        <button type="submit">Create corpus</button>
+
+    </form>
+
+</section>
+
+<section class="panel">
+
+    <h2>Available corpora</h2>
+
+    {% for corpus in corpora %}
+
+        <a class="corpus-item"
+           href="{{ url_for(
+               'corpus_detail',
+               corpus_id=corpus.corpus_id
+           ) }}">
+
+            <div>
+                <h3>{{ corpus.name }}</h3>
+
+                <p>
+                    {{ corpus.description or 'No description' }}
+                </p>
+            </div>
+
+            <span>
+                {{ corpus.document_count }} documents
+            </span>
+
+        </a>
+
+    {% else %}
+
+        <p class="empty-state">
+            Your workspace is empty. Create your first corpus.
+        </p>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}

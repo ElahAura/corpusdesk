@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{# AI-assisted initial document import template. #}
+
+{% block title %}{{ corpus.name }} | CorpusDesk{% endblock %}
+
+{% block content %}
+
+<a class="back-link" href="{{ url_for('index') }}">
+    ← My Corpora
+</a>
+
+<header class="page-header">
+
+    <p class="eyebrow">CORPUS WORKSPACE</p>
+
+    <h1>{{ corpus.name }}</h1>
+
+    <p>{{ corpus.description or 'No description' }}</p>
+
+</header>
+
+<section class="panel">
+
+    <h2>Import a document</h2>
+
+    <form method="post"
+          enctype="multipart/form-data"
+          action="{{ url_for(
+              'upload_document',
+              corpus_id=corpus.corpus_id
+          ) }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token }}">
+
+        <label for="title">Document title</label>
+        <input id="title" name="title" required>
+
+        <div class="form-grid">
+
+            <div>
+                <label for="author">Author</label>
+                <input id="author" name="author">
+            </div>
+
+            <div>
+                <label for="genre">Genre</label>
+                <input id="genre" name="genre"
+                       placeholder="Academic, fiction, news...">
+            </div>
+
+        </div>
+
+        <label for="source">Source</label>
+        <input id="source" name="source">
+
+        <label for="engine">Processing engine</label>
+
+        <select id="engine" name="engine">
+
+            <option value="custom">
+                CorpusDesk — Rule-based
+            </option>
+
+            {% if spacy_available %}
+                <option value="spacy">
+                    spaCy — English tokenizer
+                </option>
+            {% endif %}
+
+        </select>
+
+        <label for="file">Text document</label>
+
+        <input type="file"
+               id="file"
+               name="file"
+               accept=".txt,text/plain"
+               required>
+
+        <p class="hint">
+            UTF-8 text files only. Maximum size: 512 KiB.
+        </p>
+
+        <button type="submit">Import document</button>
+
+    </form>
+
+</section>
+
+<section class="panel">
+
+    <h2>Documents</h2>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Genre</th>
+                    <th>Engine</th>
+                    <th>Tokens</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for document in documents %}
+
+                <tr>
+
+                    <td>
+                        <a href="{{ url_for(
+                            'document_detail',
+                            document_id=document.document_id
+                        ) }}">
+                            {{ document.title }}
+                        </a>
+                    </td>
+
+                    <td>{{ document.genre or '—' }}</td>
+
+                    <td>{{ document.engine or 'Unknown' }}</td>
+
+                    <td>{{ document.token_count }}</td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="4">
+                        No documents imported yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}
