@@ -9,6 +9,7 @@ import secrets
 from importlib.util import find_spec
 from pathlib import Path
 from corpusdesk.concordance import search_concordance 
+from corpusdesk.lexical import lexical_statistics
 
 from flask import (
     Flask,
@@ -312,6 +313,63 @@ def create_app(test_config=None):
             window=window,
             document_filter=document_filter,
             results=results,
+            error=error,
+        )
+    @app.get("/corpora/<int:corpus_id>/frequencies")
+    def frequencies(corpus_id):
+
+        corpus = get_corpus(
+            corpus_id,
+            app.config["DATABASE"],
+        )
+
+        if corpus is None:
+            abort(404)
+
+        documents = list_documents(
+            corpus_id,
+            app.config["DATABASE"],
+        )
+
+        engine = request.args.get("engine", "custom")
+        document_filter = request.args.get("document_id", "")
+        limit = request.args.get("limit", "100")
+
+        statistics = None
+        error = None
+
+        try:
+
+            if engine not in {"custom", "spacy"}:
+                raise ValueError("Unsupported processing engine.")
+
+            if engine == "spacy" and not spacy_available:
+                raise ValueError("spaCy is not installed.")
+
+            statistics = lexical_statistics(
+                corpus_id=corpus_id,
+                engine=engine,
+                document_id=(
+                    int(document_filter)
+                    if document_filter
+                    else None
+                ),
+                limit=int(limit),
+                db_path=app.config["DATABASE"],
+            )
+
+        except (ValueError, RuntimeError) as exc:
+
+            error = str(exc)
+
+        return render_template(
+            "frequencies.html",
+            corpus=corpus,
+            documents=documents,
+            statistics=statistics,
+            engine=engine,
+            document_filter=document_filter,
+            limit=limit,
             error=error,
         )
 

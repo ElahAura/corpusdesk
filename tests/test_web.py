@@ -254,3 +254,43 @@ def test_concordance_missing_corpus(client):
     )
 
     assert response.status_code == 404
+
+
+def test_frequencies_page(client, corpus_id):
+
+    response = client.get(
+        f"/corpora/{corpus_id}/frequencies"
+    )
+
+    assert response.status_code == 200
+    assert b"Lexical Statistics" in response.data
+
+
+def test_frequencies_results(client, app, corpus_id):
+
+    from corpusdesk.corpus import import_document
+
+    import_document(
+        corpus_id,
+        "Frequency Text",
+        "Language language matters.",
+        db_path=app.config["DATABASE"],
+    )
+
+    response = client.get(
+        f"/corpora/{corpus_id}/frequencies"
+    )
+
+    assert response.status_code == 200
+    assert b"Type-token ratio" in response.data
+    assert b"language" in response.data
+    assert b"66.67%" in response.data
+
+
+def test_frequencies_missing_corpus(client):
+
+    response = client.get(
+        "/corpora/999/frequencies"
+    )
+
+    assert response.status_code == 404

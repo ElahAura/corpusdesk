@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{# AI-assisted lexical statistics dashboard template. #}
+
+{% block title %}Lexical Statistics | CorpusDesk{% endblock %}
+
+{% block content %}
+
+<a class="back-link"
+   href="{{ url_for(
+       'corpus_detail',
+       corpus_id=corpus.corpus_id
+   ) }}">
+    ← Return to corpus
+</a>
+
+<header class="page-header">
+
+    <p class="eyebrow">QUANTITATIVE CORPUS ANALYSIS</p>
+
+    <h1>Lexical Statistics</h1>
+
+    <p>{{ corpus.name }}</p>
+
+</header>
+
+<section class="panel">
+
+    <h2>Analysis configuration</h2>
+
+    <form method="get">
+
+        <div class="form-grid">
+
+            <div>
+
+                <label for="engine">Processing engine</label>
+
+                <select id="engine" name="engine">
+
+                    <option value="custom"
+                        {% if engine == 'custom' %}selected{% endif %}>
+                        CorpusDesk — Rule-based
+                    </option>
+
+                    {% if spacy_available %}
+
+                    <option value="spacy"
+                        {% if engine == 'spacy' %}selected{% endif %}>
+                        spaCy — English tokenizer
+                    </option>
+
+                    {% endif %}
+
+                </select>
+
+            </div>
+
+            <div>
+
+                <label for="limit">Maximum displayed words</label>
+
+                <input type="number"
+                       id="limit"
+                       name="limit"
+                       value="{{ limit }}"
+                       min="1"
+                       max="500">
+
+            </div>
+
+        </div>
+
+        <label for="document_id">Document filter</label>
+
+        <select id="document_id" name="document_id">
+
+            <option value="">All documents</option>
+
+            {% for document in documents %}
+
+                <option value="{{ document.document_id }}"
+                    {% if document_filter == document.document_id | string %}
+                        selected
+                    {% endif %}>
+
+                    {{ document.title }}
+                    ({{ document.engine or 'Unknown' }})
+
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <p class="hint">
+            Only word-classified tokens from documents
+            processed using the selected engine and
+            its current version are included.
+            Numbers and punctuation are excluded.
+        </p>
+
+        <button type="submit">Analyse corpus</button>
+
+    </form>
+
+</section>
+
+{% if error %}
+
+    <div class="notice error">{{ error }}</div>
+
+{% elif statistics %}
+
+<section class="metrics">
+
+    <article class="metric">
+        <span>Word tokens</span>
+        <strong>{{ statistics.total_tokens }}</strong>
+    </article>
+
+    <article class="metric">
+        <span>Vocabulary size</span>
+        <strong>{{ statistics.total_types }}</strong>
+    </article>
+
+    <article class="metric">
+        <span>Type-token ratio</span>
+        <strong>
+            {{ "%.2f" | format(
+                statistics.type_token_ratio * 100
+            ) }}%
+        </strong>
+    </article>
+
+    <article class="metric">
+        <span>Hapax legomena</span>
+        <strong>{{ statistics.hapax_count }}</strong>
+    </article>
+
+</section>
+
+{% if statistics.frequencies %}
+
+<section class="panel">
+
+    <h2>Most frequent words</h2>
+
+    {% set maximum = statistics.frequencies[0].frequency %}
+
+    <div class="frequency-chart">
+
+        {% for item in statistics.frequencies[:15] %}
+
+            <div class="frequency-row">
+
+                <span class="frequency-word">
+                    {{ item.word }}
+                </span>
+
+                <progress
+                    value="{{ item.frequency }}"
+                    max="{{ maximum }}"
+                    aria-label="{{ item.word }} frequency">
+                </progress>
+
+                <span class="frequency-value">
+                    {{ item.frequency }}
+                </span>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endif %}
+
+<section class="panel">
+
+    <h2>Frequency distribution</h2>
+
+    <p class="hint">
+        Showing {{ statistics.frequencies | length }}
+        of {{ statistics.total_types }} word types.
+        Frequencies are calculated using the entire
+        selected dataset.
+    </p>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Word</th>
+                    <th>Frequency</th>
+                    <th>Relative frequency</th>
+                    <th>Per million</th>
+                    <th>Document frequency</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in statistics.frequencies %}
+
+                <tr>
+
+                    <td>{{ item.rank }}</td>
+
+                    <td>{{ item.word }}</td>
+
+                    <td>{{ item.frequency }}</td>
+
+                    <td>
+                        {{ "%.4f" | format(
+                            item.relative_frequency * 100
+                        ) }}%
+                    </td>
+
+                    <td>
+                        {{ "%.2f" | format(item.per_million) }}
+                    </td>
+
+                    <td>{{ item.document_frequency }}</td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6">
+                        No eligible word tokens found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<section class="panel">
+
+    <h2>Interpretation notes</h2>
+
+    <p>
+        Type-token ratio is sensitive to corpus length.
+        Different tokenization conventions may also
+        produce different vocabulary distributions.
+    </p>
+
+    <p>
+        Frequencies describe the selected corpus.
+        They do not establish statistical significance.
+    </p>
+
+</section>
+
+{% endif %}
+
+{% endblock %}

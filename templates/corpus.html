@@ -29,6 +29,20 @@
        ) }}">
 
         <h3>Concordance Explorer</h3>
+        <a class="tool-card"
+   href="{{ url_for(
+       'frequencies',
+       corpus_id=corpus.corpus_id
+   ) }}">
+
+    <h3>Lexical Statistics</h3>
+
+    <p>
+        Explore vocabulary distributions, word frequencies
+        and measures of lexical diversity.
+    </p>
+
+</a>
 
         <p>
             Search words and phrases across documents
