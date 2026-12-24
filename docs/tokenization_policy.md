@@ -69,3 +69,25 @@ and a manually annotated reference dataset.
 Evaluation will examine segmentation accuracy,
 linguistic disagreements, computational efficiency,
 and downstream effects on corpus statistics.
+## 9. Alternative spaCy Engine
+
+CorpusDesk optionally supports the English spaCy tokenizer.
+
+Both engines produce a unified token representation and
+share the same normalization and structural validation
+functions.
+
+The spaCy engine may segment contractions, possessives,
+hyphenated expressions and other linguistic constructions
+differently from the custom engine.
+
+Token classification is mapped to CorpusDesk's simplified
+word, number and punctuation categories. Classification
+of mixed alphanumeric expressions may differ between
+engines.
+
+The initial spaCy integration uses a blank English
+pipeline without trained linguistic annotation components.
+
+Engine names and versions must be recorded when processed
+documents are stored.
