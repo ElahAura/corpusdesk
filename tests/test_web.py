@@ -217,3 +217,40 @@ def test_invalid_engine(
         corpus_id,
         app.config["DATABASE"],
     ) == []
+
+
+def test_concordance_page(client, corpus_id):
+    response = client.get(
+        f"/corpora/{corpus_id}/concordance"
+    )
+
+    assert response.status_code == 200
+    assert b"Concordance Explorer" in response.data
+
+
+def test_concordance_search(client, app, corpus_id):
+    from corpusdesk.corpus import import_document
+
+    import_document(
+        corpus_id,
+        "Research Text",
+        "Human language matters.",
+        db_path=app.config["DATABASE"],
+    )
+
+    response = client.get(
+        f"/corpora/{corpus_id}/concordance",
+        query_string={"q": "language"},
+    )
+
+    assert response.status_code == 200
+    assert b"Showing 1" in response.data
+    assert b"Research Text" in response.data
+
+
+def test_concordance_missing_corpus(client):
+    response = client.get(
+        "/corpora/999/concordance"
+    )
+
+    assert response.status_code == 404

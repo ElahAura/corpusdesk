@@ -18,6 +18,26 @@
     <p>{{ corpus.description or 'No description' }}</p>
 
 </header>
+<section class="panel">
+
+    <h2>Corpus analysis tools</h2>
+
+    <a class="tool-card"
+       href="{{ url_for(
+           'concordance',
+           corpus_id=corpus.corpus_id
+       ) }}">
+
+        <h3>Concordance Explorer</h3>
+
+        <p>
+            Search words and phrases across documents
+            and examine their linguistic contexts.
+        </p>
+
+    </a>
+
+</section>
 
 <section class="panel">
 

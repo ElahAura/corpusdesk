@@ -297,3 +297,55 @@ dd {
         grid-template-columns: 1fr;
     }
 }
+
+/* Concordance and corpus analysis tools */
+
+.tool-card {
+    display: block;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-decoration: none;
+    background: #f8fafc;
+    transition: background 0.2s;
+}
+
+.tool-card:hover {
+    background: #edf2f8;
+}
+
+.tool-card p {
+    margin-bottom: 0;
+    font-size: 14px;
+}
+
+.kwic-table {
+    min-width: 650px;
+}
+
+.kwic-left {
+    text-align: right;
+    color: var(--muted);
+}
+
+.kwic-right {
+    text-align: left;
+    color: var(--muted);
+}
+
+.kwic-left,
+.kwic-keyword,
+.kwic-right {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.kwic-keyword {
+    background: #fff4d2;
+    color: #795600;
+    font-weight: 600;
+}
+
+.kwic-table tbody tr:hover {
+    background: #f8fafc;
+}

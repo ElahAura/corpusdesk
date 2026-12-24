@@ -8,6 +8,7 @@ import secrets
 
 from importlib.util import find_spec
 from pathlib import Path
+from corpusdesk.concordance import search_concordance 
 
 from flask import (
     Flask,
@@ -247,6 +248,71 @@ def create_app(test_config=None):
             "document.html",
             document=document,
             tokens=tokens,
+        )
+    @app.get("/corpora/<int:corpus_id>/concordance")
+    def concordance(corpus_id):
+
+        corpus = get_corpus(
+            corpus_id,
+            app.config["DATABASE"],
+        )
+
+        if corpus is None:
+            abort(404)
+
+        documents = list_documents(
+            corpus_id,
+            app.config["DATABASE"],
+        )
+
+        query = request.args.get("q", "")
+        engine = request.args.get("engine", "custom")
+
+        window = request.args.get("window", "5")
+        document_filter = request.args.get("document_id", "")
+
+        results = []
+        error = None
+
+        if query.strip():
+
+            try:
+
+                if engine not in {"custom", "spacy"}:
+                    raise ValueError(
+                        "Unsupported processing engine."
+                    )
+
+                if engine == "spacy" and not spacy_available:
+                    raise ValueError("spaCy is not installed.")
+
+                results = search_concordance(
+                    corpus_id=corpus_id,
+                    query=query,
+                    window=int(window),
+                    document_id=(
+                        int(document_filter)
+                        if document_filter
+                        else None
+                    ),
+                    engine=engine,
+                    db_path=app.config["DATABASE"],
+                )
+
+            except (ValueError, RuntimeError) as exc:
+
+                error = str(exc)
+
+        return render_template(
+            "concordance.html",
+            corpus=corpus,
+            documents=documents,
+            query=query,
+            engine=engine,
+            window=window,
+            document_filter=document_filter,
+            results=results,
+            error=error,
         )
 
     return app

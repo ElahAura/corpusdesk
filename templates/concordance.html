@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{# AI-assisted concordance interface template. #}
+
+{% block title %}Concordance | CorpusDesk{% endblock %}
+
+{% block content %}
+
+<a class="back-link"
+   href="{{ url_for(
+       'corpus_detail',
+       corpus_id=corpus.corpus_id
+   ) }}">
+    ← Return to corpus
+</a>
+
+<header class="page-header">
+
+    <p class="eyebrow">CORPUS ANALYSIS</p>
+
+    <h1>Concordance Explorer</h1>
+
+    <p>{{ corpus.name }} · Keyword in Context</p>
+
+</header>
+
+<section class="panel">
+
+    <h2>Search configuration</h2>
+
+    <form method="get">
+
+        <label for="q">Word or phrase</label>
+
+        <input id="q"
+               name="q"
+               value="{{ query }}"
+               placeholder="e.g. human language"
+               maxlength="300"
+               required>
+
+        <div class="form-grid">
+
+            <div>
+
+                <label for="window">
+                    Context window
+                </label>
+
+                <input type="number"
+                       id="window"
+                       name="window"
+                       value="{{ window }}"
+                       min="0"
+                       max="30">
+
+            </div>
+
+            <div>
+
+                <label for="engine">
+                    Processing engine
+                </label>
+
+                <select id="engine" name="engine">
+
+                    <option value="custom"
+                        {% if engine == 'custom' %}
+                            selected
+                        {% endif %}>
+                        CorpusDesk — Rule-based
+                    </option>
+
+                    {% if spacy_available %}
+
+                    <option value="spacy"
+                        {% if engine == 'spacy' %}
+                            selected
+                        {% endif %}>
+                        spaCy — English tokenizer
+                    </option>
+
+                    {% endif %}
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <label for="document_id">
+            Document filter
+        </label>
+
+        <select id="document_id" name="document_id">
+
+            <option value="">All documents</option>
+
+            {% for document in documents %}
+
+            <option value="{{ document.document_id }}"
+                {% if document_filter == document.document_id | string %}
+                    selected
+                {% endif %}>
+
+                {{ document.title }}
+                ({{ document.engine or 'Unknown' }})
+
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+        <p class="hint">
+            Only documents processed with the selected
+            engine and engine version are searched.
+            Context windows include punctuation tokens.
+        </p>
+
+        <button type="submit">
+            Search corpus
+        </button>
+
+    </form>
+
+</section>
+
+{% if error %}
+
+    <div class="notice error">
+        {{ error }}
+    </div>
+
+{% elif query.strip() %}
+
+<section class="panel">
+
+    <h2>Concordance results</h2>
+
+    <p>
+        Showing {{ results | length }}
+        matches for "{{ query }}".
+
+        {% if results | length == 200 %}
+            Results are limited to 200 matches.
+        {% endif %}
+    </p>
+
+    <div class="table-container">
+
+        <table class="kwic-table">
+
+            <thead>
+                <tr>
+                    <th>Document</th>
+                    <th>Left context</th>
+                    <th>Keyword</th>
+                    <th>Right context</th>
+                    <th>Position</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for result in results %}
+
+                <tr>
+
+                    <td>
+                        <a href="{{ url_for(
+                            'document_detail',
+                            document_id=result.document_id
+                        ) }}">
+                            {{ result.title }}
+                        </a>
+                    </td>
+
+                    <td class="kwic-left">
+                        {{- result.left_context -}}
+                    </td>
+
+                    <td class="kwic-keyword">
+                        {{- result.keyword -}}
+                    </td>
+
+                    <td class="kwic-right">
+                        {{- result.right_context -}}
+                    </td>
+
+                    <td>{{ result.position }}</td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5">
+                        No matching occurrences found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endif %}
+
+{% endblock %}
