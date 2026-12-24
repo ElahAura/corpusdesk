@@ -102,3 +102,24 @@ CREATE INDEX IF NOT EXISTS idx_tokens_word_id
 CREATE INDEX IF NOT EXISTS idx_annotations_category_label
     ON annotations(category, label);
 
+-- Document processing provenance
+
+CREATE TABLE IF NOT EXISTS document_processing (
+    document_id INTEGER PRIMARY KEY,
+
+    engine TEXT NOT NULL
+        CHECK (engine IN ('custom', 'spacy')),
+
+    engine_version TEXT NOT NULL,
+
+    policy_version TEXT NOT NULL,
+
+    unicode_version TEXT NOT NULL,
+
+    processed_at TEXT NOT NULL
+        DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (document_id)
+        REFERENCES documents(document_id)
+        ON DELETE CASCADE
+);
