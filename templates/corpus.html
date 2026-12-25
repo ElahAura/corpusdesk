@@ -23,58 +23,49 @@
     <h2>Corpus analysis tools</h2>
 
     <a class="tool-card"
-       href="{{ url_for(
-           'concordance',
-           corpus_id=corpus.corpus_id
-       ) }}">
+       href="{{ url_for('concordance', corpus_id=corpus.corpus_id) }}">
 
         <h3>Concordance Explorer</h3>
-        <a class="tool-card"
-   href="{{ url_for(
-       'frequencies',
-       corpus_id=corpus.corpus_id
-   ) }}">
-   <a class="tool-card"
-   href="{{ url_for(
-       'collocations',
-       corpus_id=corpus.corpus_id
-   ) }}">
-
-    <h3>Collocation Explorer</h3>
-
-    <p>
-        Discover lexical associations using adjacent
-        word frequencies and pointwise mutual information.
-    </p>
-
-</a>
-
-    <h3>Lexical Statistics</h3>
-    <a class="tool-card"
-   href="{{ url_for(
-       'patterns',
-       corpus_id=corpus.corpus_id
-   ) }}">
-
-    <h3>Grammatical Pattern Explorer</h3>
-
-    <p>
-        Retrieve morphosyntactic sequences using
-        symbolic grammatical queries.
-    </p>
-
-</a>
-
-    <p>
-        Explore vocabulary distributions, word frequencies
-        and measures of lexical diversity.
-    </p>
-
-</a>
 
         <p>
             Search words and phrases across documents
             and examine their linguistic contexts.
+        </p>
+
+    </a>
+
+    <a class="tool-card"
+       href="{{ url_for('frequencies', corpus_id=corpus.corpus_id) }}">
+
+        <h3>Lexical Statistics</h3>
+
+        <p>
+            Explore vocabulary distributions, word frequencies
+            and measures of lexical diversity.
+        </p>
+
+    </a>
+
+    <a class="tool-card"
+       href="{{ url_for('patterns', corpus_id=corpus.corpus_id) }}">
+
+        <h3>Grammatical Pattern Explorer</h3>
+
+        <p>
+            Retrieve morphosyntactic sequences using
+            symbolic grammatical queries.
+        </p>
+
+    </a>
+
+    <a class="tool-card"
+       href="{{ url_for('collocations', corpus_id=corpus.corpus_id) }}">
+
+        <h3>Collocation Explorer</h3>
+
+        <p>
+            Discover lexical associations using adjacent
+            word frequencies and pointwise mutual information.
         </p>
 
     </a>
