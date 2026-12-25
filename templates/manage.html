@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{# AI-assisted corpus management interface. #}
+
+{% block title %}Manage Corpus | CorpusDesk{% endblock %}
+
+{% block content %}
+
+<a class="back-link"
+   href="{{ url_for('corpus_detail', corpus_id=corpus.corpus_id) }}">
+    ← Return to corpus
+</a>
+
+<header class="page-header research-hero">
+    <p class="eyebrow">WORKSPACE ADMINISTRATION</p>
+    <h1>Corpus Management</h1>
+    <p>{{ corpus.name }}</p>
+</header>
+
+<section class="panel">
+
+    <h2>Corpus settings</h2>
+
+    <form method="post">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token }}">
+
+        <input type="hidden"
+               name="action"
+               value="update">
+
+        <label for="name">Corpus name</label>
+
+        <input id="name"
+               name="name"
+               value="{{ corpus.name }}"
+               required>
+
+        <label for="description">Description</label>
+
+        <textarea id="description"
+                  name="description"
+                  rows="4">{{ corpus.description or '' }}</textarea>
+
+        <button type="submit">Save changes</button>
+
+    </form>
+
+</section>
+
+<section class="panel">
+
+    <h2>Document management</h2>
+
+    <p class="hint">
+        Removing a document also removes its tokens
+        and associated linguistic annotations.
+    </p>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Document</th>
+                    <th>Engine</th>
+                    <th>Tokens</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for document in documents %}
+
+                <tr>
+
+                    <td>{{ document.title }}</td>
+                    <td>{{ document.engine }}</td>
+                    <td>{{ document.token_count }}</td>
+
+                    <td>
+
+                        <form method="post"
+                              class="delete-form">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token }}">
+
+                            <input type="hidden"
+                                   name="action"
+                                   value="delete_document">
+
+                            <input type="hidden"
+                                   name="document_id"
+                                   value="{{ document.document_id }}">
+
+                            <label class="confirmation">
+                                <input type="checkbox"
+                                       name="confirm"
+                                       value="yes"
+                                       required>
+                                Confirm removal
+                            </label>
+
+                            <button type="submit"
+                                    class="button-danger">
+                                Delete
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="4">No documents available.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<section class="panel danger-panel">
+
+    <h2>Delete corpus</h2>
+
+    <p>
+        This permanently removes the corpus, its documents,
+        tokens and annotations. This action cannot be undone.
+    </p>
+
+    <form method="post">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token }}">
+
+        <input type="hidden"
+               name="action"
+               value="delete_corpus">
+
+        <label class="confirmation">
+            <input type="checkbox"
+                   name="confirm"
+                   value="yes"
+                   required>
+            I understand that this corpus will be deleted.
+        </label>
+
+        <button type="submit" class="button-danger">
+            Permanently delete corpus
+        </button>
+
+    </form>
+
+</section>
+
+{% endblock %}

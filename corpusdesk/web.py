@@ -18,6 +18,17 @@ from corpusdesk.collocations import collocation_statistics
 from corpusdesk.comparison import compare_corpora
 from corpusdesk.exports import csv_download 
 
+from corpusdesk.corpus import (
+    update_corpus,
+    delete_corpus,
+    delete_document,
+)
+
+from corpusdesk.manual import (
+    edit_manual_annotation,
+    list_manual_annotations,
+)
+
 from corpusdesk.annotation import (
     annotate_document,
     get_annotation_provenance,
@@ -736,6 +747,168 @@ def create_app(test_config=None):
             limit=limit,
             statistics=statistics,
             error=error,
-        ) 
+        )
+    @app.route(
+        "/corpora/<int:corpus_id>/manage",
+        methods=["GET", "POST"],
+    )
+    def manage_corpus(corpus_id):
+
+        db = app.config["DATABASE"]
+
+        corpus = get_corpus(corpus_id, db)
+
+        if corpus is None:
+            abort(404)
+
+        documents = list_documents(corpus_id, db)
+
+        if request.method == "POST":
+
+            action = request.form.get("action")
+
+            try:
+
+                if action == "update":
+
+                    update_corpus(
+                        corpus_id,
+                        name=request.form.get("name", ""),
+                        description=request.form.get(
+                            "description", ""
+                        ),
+                        db_path=db,
+                    )
+
+                    flash("Corpus updated.", "success")
+
+                elif action == "delete_document":
+
+                    if request.form.get("confirm") != "yes":
+                        raise ValueError(
+                            "Confirm deletion first."
+                        )
+
+                    document_id = int(
+                        request.form.get("document_id", "")
+                    )
+
+                    if not any(
+                        d["document_id"] == document_id
+                        for d in documents
+                    ):
+                        abort(404)
+
+                    delete_document(
+                        document_id,
+                        db_path=db,
+                    )
+
+                    flash("Document deleted.", "success")
+
+                elif action == "delete_corpus":
+
+                    if request.form.get("confirm") != "yes":
+                        raise ValueError(
+                            "Confirm deletion first."
+                        )
+
+                    delete_corpus(
+                        corpus_id,
+                        db_path=db,
+                    )
+
+                    flash("Corpus deleted.", "success")
+
+                    return redirect(
+                        url_for("index"),
+                        code=303,
+                    )
+
+                else:
+
+                    raise ValueError(
+                        "Unsupported management action."
+                    )
+
+            except ValueError as exc:
+
+                flash(str(exc), "error")
+
+            return redirect(
+                url_for(
+                    "manage_corpus",
+                    corpus_id=corpus_id,
+                ),
+                code=303,
+            )
+
+        return render_template(
+            "manage.html",
+            corpus=corpus,
+            documents=documents,
+        )
+
+
+    @app.route(
+        "/documents/<int:document_id>/manual",
+        methods=["GET", "POST"],
+    )
+    def manual_annotations(document_id):
+
+        db = app.config["DATABASE"]
+
+        document = get_document(document_id, db)
+
+        if document is None:
+            abort(404)
+
+        if request.method == "POST":
+
+            try:
+
+                action = request.form.get("action", "save")
+
+                edit_manual_annotation(
+                    document_id=document_id,
+                    position=int(
+                        request.form.get("position", "")
+                    ),
+                    category=request.form.get(
+                        "category", ""
+                    ),
+                    label=request.form.get("label", ""),
+                    note=request.form.get("note", ""),
+                    action=action,
+                    db_path=db,
+                )
+
+                flash(
+                    "Annotation removed."
+                    if action == "delete"
+                    else "Annotation saved.",
+                    "success",
+                )
+
+            except ValueError as exc:
+
+                flash(str(exc), "error")
+
+            return redirect(
+                url_for(
+                    "manual_annotations",
+                    document_id=document_id,
+                ),
+                code=303,
+            )
+
+        return render_template(
+            "manual.html",
+            document=document,
+            annotations=list_manual_annotations(
+                document_id,
+                db_path=db,
+            ),
+        )
 
     return app

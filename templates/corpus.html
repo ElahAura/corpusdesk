@@ -9,7 +9,7 @@
     ← My Corpora
 </a>
 
-<header class="page-header">
+<header class="page-header research-hero">
 
     <p class="eyebrow">CORPUS WORKSPACE</p>
 
@@ -18,78 +18,207 @@
     <p>{{ corpus.description or 'No description' }}</p>
 
 </header>
-<section class="panel">
 
-    <h2>Corpus analysis tools</h2>
+<section class="panel research-instruments">
 
-    <div class="tool-grid">
+    <div class="instruments-heading">
 
+        <span class="section-kicker">RESEARCH TOOLKIT</span>
 
-    <a class="tool-card"
-       href="{{ url_for('concordance', corpus_id=corpus.corpus_id) }}">
-
-        <h3>Concordance Explorer</h3>
+        <h2>Corpus analysis tools</h2>
 
         <p>
-            Search words and phrases across documents
-            and examine their linguistic contexts.
+            Integrated instruments for quantitative
+            and symbolic linguistic analysis.
         </p>
 
-    </a>
+    </div>
 
-    <a class="tool-card"
-       href="{{ url_for('frequencies', corpus_id=corpus.corpus_id) }}">
+    <div class="tool-grid research-grid">
 
-        <h3>Lexical Statistics</h3>
+        <a class="tool-card research-tool" href="{{ url_for('concordance', corpus_id=corpus.corpus_id) }}">
 
-        <p>
-            Explore vocabulary distributions, word frequencies
-            and measures of lexical diversity.
-        </p>
+            <div class="instrument-top">
 
-    </a>
+                <span class="instrument-icon">
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.6"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>
+                    </svg>
+                </span>
 
-    <a class="tool-card"
-       href="{{ url_for('patterns', corpus_id=corpus.corpus_id) }}">
+                <span class="instrument-arrow"
+                      aria-hidden="true">↗</span>
 
-        <h3>Grammatical Pattern Explorer</h3>
+            </div>
 
-        <p>
-            Retrieve morphosyntactic sequences using
-            symbolic grammatical queries.
-        </p>
+            <div class="instrument-copy">
 
-    </a>
+                <span class="instrument-category">
+                    CONTEXTUAL RETRIEVAL
+                </span>
 
-    <a class="tool-card"
-       href="{{ url_for('collocations', corpus_id=corpus.corpus_id) }}">
+                <h3>Concordance Explorer</h3>
 
-        <h3>Collocation Explorer</h3>
+                <p>Investigate words and phrases in their original linguistic contexts.</p>
 
-        <p>
-            Discover lexical associations using adjacent
-            word frequencies and pointwise mutual information.
-        </p>
+            </div>
 
-    </a>
-
-    <a class="tool-card"
-       href="{{ url_for('comparison', corpus_id=corpus.corpus_id) }}">
-
-        <h3>Corpus Comparison</h3>
-
-        <p>
-            Compare normalised frequencies, vocabulary
-            overlap and lexical distributions.
-        </p>
-
-    </a>
+        </a>
 
 
+        <a class="tool-card research-tool" href="{{ url_for('frequencies', corpus_id=corpus.corpus_id) }}">
+
+            <div class="instrument-top">
+
+                <span class="instrument-icon">
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.6"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M4 20V10 M10 20V4 M16 20v-7 M22 20H2"/>
+                    </svg>
+                </span>
+
+                <span class="instrument-arrow"
+                      aria-hidden="true">↗</span>
+
+            </div>
+
+            <div class="instrument-copy">
+
+                <span class="instrument-category">
+                    DESCRIPTIVE STATISTICS
+                </span>
+
+                <h3>Lexical Statistics</h3>
+
+                <p>Quantify vocabulary, frequency distributions and lexical diversity.</p>
+
+            </div>
+
+        </a>
+
+
+        <a class="tool-card research-tool" href="{{ url_for('patterns', corpus_id=corpus.corpus_id) }}">
+
+            <div class="instrument-top">
+
+                <span class="instrument-icon">
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.6"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <rect x="9" y="2" width="6" height="5" rx="1"/><path d="M12 7v5 M5 17v-5h14v5"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/>
+                    </svg>
+                </span>
+
+                <span class="instrument-arrow"
+                      aria-hidden="true">↗</span>
+
+            </div>
+
+            <div class="instrument-copy">
+
+                <span class="instrument-category">
+                    SYMBOLIC ANALYSIS
+                </span>
+
+                <h3>Grammatical Pattern Explorer</h3>
+
+                <p>Retrieve morphosyntactic structures using symbolic queries.</p>
+
+            </div>
+
+        </a>
+
+
+        <a class="tool-card research-tool" href="{{ url_for('collocations', corpus_id=corpus.corpus_id) }}">
+
+            <div class="instrument-top">
+
+                <span class="instrument-icon">
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.6"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="12" cy="19" r="2.5"/><path d="m6 8 5 8 M18 8l-5 8"/>
+                    </svg>
+                </span>
+
+                <span class="instrument-arrow"
+                      aria-hidden="true">↗</span>
+
+            </div>
+
+            <div class="instrument-copy">
+
+                <span class="instrument-category">
+                    INFORMATION THEORY
+                </span>
+
+                <h3>Collocation Explorer</h3>
+
+                <p>Measure lexical associations using observed frequencies and PMI.</p>
+
+            </div>
+
+        </a>
+
+
+        <a class="tool-card research-tool" href="{{ url_for('comparison', corpus_id=corpus.corpus_id) }}">
+
+            <div class="instrument-top">
+
+                <span class="instrument-icon">
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.6"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M3 7h17l-4-4 M20 7l-4 4 M21 17H4l4-4 M4 17l4 4"/>
+                    </svg>
+                </span>
+
+                <span class="instrument-arrow"
+                      aria-hidden="true">↗</span>
+
+            </div>
+
+            <div class="instrument-copy">
+
+                <span class="instrument-category">
+                    COMPARATIVE LINGUISTICS
+                </span>
+
+                <h3>Corpus Comparison</h3>
+
+                <p>Compare vocabulary overlap and normalised lexical frequencies across corpora.</p>
+
+            </div>
+
+        </a>
 
     </div>
 
 </section>
+
 
 <section class="panel">
 
@@ -217,6 +346,20 @@
 
     </div>
 
+</section>
+
+
+<section class="panel">
+    <h2>Workspace settings</h2>
+
+    <p>
+        Edit corpus information and manage imported documents.
+    </p>
+
+    <a class="management-link"
+       href="{{ url_for('manage_corpus', corpus_id=corpus.corpus_id) }}">
+        Manage corpus →
+    </a>
 </section>
 
 {% endblock %}

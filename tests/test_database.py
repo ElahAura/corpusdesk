@@ -77,12 +77,13 @@ def test_database_tables(db):
     actual = {row["name"] for row in tables}
 
     expected = {
-      "corpora",
-      "documents",
-      "vocabulary",
-      "tokens",
-      "annotations",
-      "document_processing",
+        "corpora",
+        "documents",
+        "vocabulary",
+        "tokens",
+        "annotations",
+        "document_processing",
+        "document_annotation_runs",
     }
 
     assert actual == expected

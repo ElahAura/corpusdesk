@@ -884,3 +884,144 @@ def test_analysis_navigation(client, corpus_id):
 
     assert len(inspector.tool_links) == 5
     assert set(inspector.tool_links) == expected
+
+
+def test_manage_corpus_page(client, corpus_id):
+
+    response = client.get(
+        f"/corpora/{corpus_id}/manage"
+    )
+
+    assert response.status_code == 200
+    assert b"Corpus Management" in response.data
+
+
+def test_manage_corpus_update(
+    client, app, corpus_id, csrf
+):
+
+    from corpusdesk.corpus import get_corpus
+
+    response = client.post(
+        f"/corpora/{corpus_id}/manage",
+        data={
+            "csrf_token": csrf,
+            "action": "update",
+            "name": "Updated Research Corpus",
+            "description": "Updated description",
+        },
+    )
+
+    assert response.status_code == 303
+
+    corpus = get_corpus(
+        corpus_id,
+        app.config["DATABASE"],
+    )
+
+    assert corpus["name"] == "Updated Research Corpus"
+
+
+def test_manage_document_deletion(
+    client, app, corpus_id, csrf
+):
+
+    from corpusdesk.corpus import get_document
+
+    db = app.config["DATABASE"]
+
+    document_id = import_document(
+        corpus_id,
+        "Temporary Text",
+        "Human language.",
+        db_path=db,
+    )
+
+    response = client.post(
+        f"/corpora/{corpus_id}/manage",
+        data={
+            "csrf_token": csrf,
+            "action": "delete_document",
+            "document_id": document_id,
+            "confirm": "yes",
+        },
+    )
+
+    assert response.status_code == 303
+    assert get_document(document_id, db) is None
+
+
+def test_deletion_requires_confirmation(
+    client, app, corpus_id, csrf
+):
+
+    from corpusdesk.corpus import get_corpus
+
+    response = client.post(
+        f"/corpora/{corpus_id}/manage",
+        data={
+            "csrf_token": csrf,
+            "action": "delete_corpus",
+        },
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert b"Confirm deletion first" in response.data
+
+    assert get_corpus(
+        corpus_id,
+        app.config["DATABASE"],
+    ) is not None
+
+
+def test_manage_corpus_deletion(
+    client, app, corpus_id, csrf
+):
+
+    from corpusdesk.corpus import get_corpus
+
+    response = client.post(
+        f"/corpora/{corpus_id}/manage",
+        data={
+            "csrf_token": csrf,
+            "action": "delete_corpus",
+            "confirm": "yes",
+        },
+    )
+
+    assert response.status_code == 303
+
+    assert get_corpus(
+        corpus_id,
+        app.config["DATABASE"],
+    ) is None
+
+
+def test_manual_annotation_workflow(
+    client, app, corpus_id, csrf
+):
+
+    document_id = import_document(
+        corpus_id,
+        "Manual Text",
+        "Language matters.",
+        db_path=app.config["DATABASE"],
+    )
+
+    response = client.post(
+        f"/documents/{document_id}/manual",
+        data={
+            "csrf_token": csrf,
+            "action": "save",
+            "position": 1,
+            "category": "semantics",
+            "label": "Abstract concept",
+            "note": "Example annotation",
+        },
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert b"Abstract concept" in response.data
+    assert b"Annotation saved" in response.data

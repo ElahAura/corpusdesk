@@ -603,3 +603,333 @@ table tbody tr:hover {
         transition: none;
     }
 }
+
+
+/* ==========================================
+   CORPUSDESK — RESEARCH DESIGN SYSTEM
+   ========================================== */
+
+/* AI-assisted dashboard layout and styling. */
+
+:root {
+    --research-navy: #172e48;
+    --research-blue: #285589;
+    --research-muted: #64748b;
+    --research-border: #dce4ec;
+    --research-surface: #ffffff;
+    --research-accent: #eaf1f8;
+}
+
+body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont,
+                 "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+
+/* Corpus overview header */
+
+.research-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    box-sizing: border-box;
+    padding: 36px;
+    margin-bottom: 28px;
+    border-radius: 14px;
+    background: linear-gradient(
+        120deg,
+        #14283f 0%,
+        #234765 100%
+    );
+    color: #ffffff;
+}
+
+.research-hero::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 280px;
+    height: 280px;
+    right: -80px;
+    top: -100px;
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 35px rgba(255,255,255,0.035),
+        0 0 0 70px rgba(255,255,255,0.025);
+    pointer-events: none;
+}
+
+.research-hero h1 {
+    color: #ffffff;
+    font-size: clamp(25px, 3vw, 38px);
+    font-weight: 650;
+    letter-spacing: -0.035em;
+    line-height: 1.2;
+}
+
+.research-hero p {
+    color: #c4d4e4;
+    line-height: 1.7;
+}
+
+.research-hero .eyebrow {
+    color: #9cc8e3;
+}
+
+.research-hero a {
+    color: #c4d4e4;
+}
+
+
+/* Analysis section */
+
+.research-instruments {
+    padding: 28px;
+    background: var(--research-surface);
+    border: 1px solid var(--research-border);
+    border-radius: 14px;
+}
+
+.instruments-heading {
+    margin-bottom: 24px;
+}
+
+.section-kicker {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--research-blue);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+}
+
+.instruments-heading h2 {
+    margin: 0 0 8px;
+    color: var(--research-navy);
+    font-size: 23px;
+    letter-spacing: -0.5px;
+}
+
+.instruments-heading p {
+    margin: 0;
+    color: var(--research-muted);
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+
+/* Responsive instrument grid */
+
+.tool-grid.research-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin: 0;
+}
+
+.research-grid > .research-tool {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-height: 190px;
+    box-sizing: border-box;
+    padding: 24px;
+    margin: 0;
+    background: #ffffff;
+    border: 1px solid var(--research-border);
+    border-radius: 12px;
+    text-decoration: none;
+
+    transition:
+        transform 160ms ease,
+        border-color 160ms ease,
+        box-shadow 160ms ease;
+}
+
+.research-grid > .research-tool:hover {
+    transform: translateY(-3px);
+    border-color: #96b0cb;
+    box-shadow: 0 8px 24px rgba(23,46,72,0.08);
+}
+
+.instrument-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.instrument-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    background: var(--research-accent);
+    color: var(--research-blue);
+}
+
+.instrument-icon svg {
+    width: 23px;
+    height: 23px;
+}
+
+.instrument-arrow {
+    color: #8093a9;
+    font-size: 21px;
+    transition: transform 160ms ease;
+}
+
+.research-tool:hover .instrument-arrow {
+    transform: translate(2px, -2px);
+    color: var(--research-blue);
+}
+
+.instrument-category {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--research-muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+}
+
+.research-grid .research-tool h3 {
+    margin: 0 0 9px;
+    color: var(--research-navy);
+    font-size: 18px;
+    font-weight: 650;
+    letter-spacing: -0.3px;
+}
+
+.research-grid .research-tool p {
+    margin: 0;
+    color: var(--research-muted);
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+
+/* Full-width comparison instrument */
+
+.research-grid > .research-tool:last-child {
+    grid-column: 1 / -1;
+    min-height: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+}
+
+.research-tool:last-child .instrument-top {
+    flex-direction: column;
+    gap: 12px;
+}
+
+.research-tool:last-child .instrument-copy {
+    flex: 1;
+}
+
+
+/* Accessibility and small screens */
+
+@media (max-width: 760px) {
+
+    .tool-grid.research-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .research-grid > .research-tool {
+        min-height: auto;
+        padding: 20px;
+    }
+
+    .research-grid > .research-tool:last-child {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .research-tool:last-child .instrument-top {
+        flex-direction: row;
+    }
+
+    .research-hero {
+        padding: 25px;
+    }
+
+    .research-instruments {
+        padding: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .research-tool,
+    .instrument-arrow {
+        transition: none !important;
+        transform: none !important;
+    }
+}
+
+
+/* Workspace administration */
+
+.management-link {
+    display: inline-block;
+    padding: 11px 17px;
+    background: #eaf1f8;
+    color: #285589;
+    border: 1px solid #c9d8e8;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.management-link:hover {
+    background: #dce8f4;
+}
+
+.danger-panel {
+    border-color: #e8c3c3;
+}
+
+.danger-panel h2 {
+    color: #991b1b;
+}
+
+button.button-danger {
+    background: #ffffff;
+    border: 1px solid #d9a5a5;
+    color: #991b1b;
+    padding: 8px 14px;
+    border-radius: 6px;
+}
+
+button.button-danger:hover {
+    background: #fef2f2;
+    border-color: #b91c1c;
+}
+
+label.confirmation {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.confirmation input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: #285589;
+}
+
+.delete-form {
+    min-width: 170px;
+}

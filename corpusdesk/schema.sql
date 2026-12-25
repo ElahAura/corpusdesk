@@ -123,3 +123,22 @@ CREATE TABLE IF NOT EXISTS document_processing (
         REFERENCES documents(document_id)
         ON DELETE CASCADE
 );
+
+-- Automatic linguistic annotation provenance
+
+CREATE TABLE IF NOT EXISTS document_annotation_runs (
+    document_id INTEGER PRIMARY KEY,
+
+    model_name TEXT NOT NULL,
+
+    model_version TEXT NOT NULL,
+
+    spacy_version TEXT NOT NULL,
+
+    annotated_at TEXT NOT NULL
+        DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (document_id)
+        REFERENCES documents(document_id)
+        ON DELETE CASCADE
+);
