@@ -94,7 +94,20 @@
 
         <button type="submit">Compare corpora</button>
 
-    </form>
+    
+        <button type="submit"
+                name="download"
+                value="csv"
+                class="button-secondary">
+            Download CSV
+        </button>
+
+        <p class="hint">
+            Exports the result rows for the current settings,
+            including the selected result limit.
+        </p>
+
+</form>
 
     {% else %}
 

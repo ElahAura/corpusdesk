@@ -20,6 +20,24 @@
     <h1>{{ document.title }}</h1>
 
 </header>
+<section class="panel">
+
+    <a class="tool-card"
+       href="{{ url_for(
+           'annotations',
+           document_id=document.document_id
+       ) }}">
+
+        <h3>Linguistic Annotations</h3>
+
+        <p>
+            Explore grammatical categories, lemmas
+            and morphological features.
+        </p>
+
+    </a>
+
+</section>
 
 <section class="panel">
 

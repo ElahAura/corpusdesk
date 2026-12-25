@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{# AI-assisted linguistic annotation interface. #}
+
+{% block title %}Linguistic Annotations | CorpusDesk{% endblock %}
+
+{% block content %}
+
+<a class="back-link"
+   href="{{ url_for(
+       'document_detail',
+       document_id=document.document_id
+   ) }}">
+    ← Return to document
+</a>
+
+<header class="page-header">
+
+    <p class="eyebrow">MORPHOSYNTACTIC ANALYSIS</p>
+
+    <h1>Linguistic Annotations</h1>
+
+    <p>{{ document.title }}</p>
+
+</header>
+
+<section class="panel">
+
+    <h2>Automatic linguistic analysis</h2>
+
+    {% if document.engine == 'spacy' %}
+
+        <p>
+            Generate part-of-speech tags, lemmas and
+            morphological features using the trained
+            spaCy English pipeline.
+        </p>
+
+        <form method="post"
+              action="{{ url_for(
+                  'run_annotations',
+                  document_id=document.document_id
+              ) }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token }}">
+
+            <button type="submit">
+
+                {% if provenance %}
+                    Regenerate annotations
+                {% else %}
+                    Generate annotations
+                {% endif %}
+
+            </button>
+
+        </form>
+
+    {% else %}
+
+        <p>
+            Automatic annotation requires a document
+            imported using the spaCy tokenizer.
+            Reimport this text using spaCy to enable
+            grammatical analysis.
+        </p>
+
+    {% endif %}
+
+</section>
+
+{% if provenance %}
+
+<section class="panel">
+
+    <h2>Annotation provenance</h2>
+
+    <dl class="metadata">
+
+        <dt>Model</dt>
+        <dd>{{ provenance.model_name }}</dd>
+
+        <dt>Model version</dt>
+        <dd>{{ provenance.model_version }}</dd>
+
+        <dt>spaCy version</dt>
+        <dd>{{ provenance.spacy_version }}</dd>
+
+        <dt>Annotated at (UTC)</dt>
+        <dd>{{ provenance.annotated_at }}</dd>
+
+    </dl>
+
+</section>
+
+{% endif %}
+
+<section class="panel">
+
+    <h2>Annotated token inspector</h2>
+
+    <p class="hint">
+        Showing up to 100 tokens.
+        Automatic annotations are model predictions
+        and may contain linguistic errors.
+    </p>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Position</th>
+                    <th>Original</th>
+                    <th>Normalised</th>
+                    <th>Lemma</th>
+                    <th>POS</th>
+                    <th>Morphology</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for token in tokens %}
+
+                <tr>
+
+                    <td>{{ token.position }}</td>
+
+                    <td>{{ token.original_form }}</td>
+
+                    <td>{{ token.normalized_form }}</td>
+
+                    <td>{{ token.lemma or '—' }}</td>
+
+                    <td>
+
+                        {% if token.pos %}
+
+                            <span class="pos-tag pos-{{ token.pos }}">
+                                {{ token.pos }}
+                            </span>
+
+                        {% else %}
+
+                            —
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+                        {{ token.morphology or '—' }}
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

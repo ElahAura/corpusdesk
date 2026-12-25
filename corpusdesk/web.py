@@ -15,7 +15,8 @@ from corpusdesk.patterns import search_patterns
 
 from corpusdesk.collocations import collocation_statistics
 
-from corpusdesk.comparison import compare_corpora 
+from corpusdesk.comparison import compare_corpora
+from corpusdesk.exports import csv_download 
 
 from corpusdesk.annotation import (
     annotate_document,
@@ -316,6 +317,22 @@ def create_app(test_config=None):
 
                 error = str(exc)
 
+        if request.args.get("download") == "csv" and not error:
+            return csv_download(
+                results,
+                [
+                    "document_id",
+                    "title",
+                    "position",
+                    "match_start",
+                    "match_end",
+                    "left_context",
+                    "keyword",
+                    "right_context",
+                ],
+                f"concordance-corpus-{corpus_id}.csv",
+            )
+
         return render_template(
             "concordance.html",
             corpus=corpus,
@@ -373,6 +390,20 @@ def create_app(test_config=None):
         except (ValueError, RuntimeError) as exc:
 
             error = str(exc)
+
+        if request.args.get("download") == "csv" and not error and statistics is not None:
+            return csv_download(
+                statistics["frequencies"],
+                [
+                    "rank",
+                    "word",
+                    "frequency",
+                    "relative_frequency",
+                    "per_million",
+                    "document_frequency",
+                ],
+                f"frequencies-corpus-{corpus_id}.csv",
+            )
 
         return render_template(
             "frequencies.html",
@@ -493,6 +524,23 @@ def create_app(test_config=None):
 
                 error = str(exc)
 
+        if request.args.get("download") == "csv" and not error:
+            return csv_download(
+                results,
+                [
+                    "document_id",
+                    "title",
+                    "position",
+                    "left_context",
+                    "keyword",
+                    "right_context",
+                    "pos_sequence",
+                    "model_name",
+                    "model_version",
+                ],
+                f"patterns-corpus-{corpus_id}.csv",
+            )
+
         return render_template(
             "patterns.html",
             corpus=corpus,
@@ -574,6 +622,22 @@ def create_app(test_config=None):
 
             error = str(exc)
 
+        if request.args.get("download") == "csv" and not error and statistics is not None:
+            return csv_download(
+                statistics["collocations"],
+                [
+                    "left_word",
+                    "right_word",
+                    "frequency",
+                    "left_count",
+                    "right_count",
+                    "expected_count",
+                    "per_million",
+                    "pmi",
+                ],
+                f"collocations-corpus-{corpus_id}.csv",
+            )
+
         return render_template(
             "collocations.html",
             corpus=corpus,
@@ -647,6 +711,20 @@ def create_app(test_config=None):
             except (ValueError, RuntimeError) as exc:
 
                 error = str(exc)
+
+        if request.args.get("download") == "csv" and not error and statistics is not None:
+            return csv_download(
+                statistics["words"],
+                [
+                    "word",
+                    "count_a",
+                    "count_b",
+                    "rate_a",
+                    "rate_b",
+                    "difference",
+                ],
+                f"comparison-corpus-{corpus_id}.csv",
+            )
 
         return render_template(
             "comparison.html",

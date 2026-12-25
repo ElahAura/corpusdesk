@@ -528,3 +528,359 @@ def test_comparison_missing_corpus(client):
     )
 
     assert response.status_code == 404
+
+
+@pytest.mark.parametrize(
+    "endpoint,query,column",
+    [
+        (
+            "concordance",
+            {"q": "language"},
+            "keyword",
+        ),
+        (
+            "frequencies",
+            {},
+            "word",
+        ),
+        (
+            "patterns",
+            {"pattern": '"language"'},
+            "keyword",
+        ),
+        (
+            "collocations",
+            {"min_count": 1},
+            "left_word",
+        ),
+        (
+            "comparison",
+            {},
+            "word",
+        ),
+    ],
+)
+def test_analysis_csv_export(
+    client,
+    app,
+    corpus_id,
+    endpoint,
+    query,
+    column,
+):
+
+    import csv
+    from io import StringIO
+
+    from corpusdesk.corpus import (
+        create_corpus,
+        import_document,
+    )
+
+    db = app.config["DATABASE"]
+    query = dict(query)
+
+    if endpoint == "patterns":
+
+        pytest.importorskip("spacy")
+        pytest.importorskip("en_core_web_sm")
+
+        from corpusdesk.annotation import annotate_document
+
+        document_id = import_document(
+            corpus_id,
+            "Export Text",
+            "Human language matters.",
+            engine="spacy",
+            db_path=db,
+        )
+
+        annotate_document(document_id, db_path=db)
+
+    else:
+
+        import_document(
+            corpus_id,
+            "Export Text",
+            "Human language matters.",
+            db_path=db,
+        )
+
+    if endpoint == "comparison":
+
+        other_id = create_corpus(
+            "Export Comparison",
+            db_path=db,
+        )
+
+        import_document(
+            other_id,
+            "Second Text",
+            "Language shapes cognition.",
+            db_path=db,
+        )
+
+        query["other_id"] = other_id
+
+    query["download"] = "csv"
+
+    response = client.get(
+        f"/corpora/{corpus_id}/{endpoint}",
+        query_string=query,
+    )
+
+    assert response.status_code == 200
+    assert response.mimetype == "text/csv"
+
+    assert "attachment" in (
+        response.headers["Content-Disposition"]
+    )
+
+    rows = list(csv.DictReader(
+        StringIO(response.get_data(as_text=True))
+    ))
+
+    assert rows
+    assert column in rows[0]
+
+    assert any(
+        row[column].lower() == "language"
+        for row in rows
+    )
+
+
+def test_analysis_navigation(client, corpus_id):
+
+    from html.parser import HTMLParser
+
+    class LinkInspector(HTMLParser):
+
+        def __init__(self):
+            super().__init__()
+            self.inside_link = False
+            self.tool_links = []
+
+        def handle_starttag(self, tag, attrs):
+
+            if tag == "a":
+
+                assert not self.inside_link
+                self.inside_link = True
+
+                attributes = dict(attrs)
+
+                if "tool-card" in (
+                    attributes.get("class", "").split()
+                ):
+                    self.tool_links.append(
+                        attributes.get("href")
+                    )
+
+        def handle_endtag(self, tag):
+
+            if tag == "a":
+                self.inside_link = False
+
+    response = client.get(f"/corpora/{corpus_id}")
+
+    assert response.status_code == 200
+
+    inspector = LinkInspector()
+
+    inspector.feed(
+        response.get_data(as_text=True)
+    )
+
+    assert not inspector.inside_link
+
+    expected = {
+        f"/corpora/{corpus_id}/{endpoint}"
+        for endpoint in (
+            "concordance",
+            "frequencies",
+            "patterns",
+            "collocations",
+            "comparison",
+        )
+    }
+
+    assert len(inspector.tool_links) == 5
+    assert set(inspector.tool_links) == expected
+
+
+@pytest.mark.parametrize(
+    "endpoint,query,column",
+    [
+        (
+            "concordance",
+            {"q": "language"},
+            "keyword",
+        ),
+        (
+            "frequencies",
+            {},
+            "word",
+        ),
+        (
+            "patterns",
+            {"pattern": '"language"'},
+            "keyword",
+        ),
+        (
+            "collocations",
+            {"min_count": 1},
+            "left_word",
+        ),
+        (
+            "comparison",
+            {},
+            "word",
+        ),
+    ],
+)
+def test_analysis_csv_export(
+    client,
+    app,
+    corpus_id,
+    endpoint,
+    query,
+    column,
+):
+
+    import csv
+    from io import StringIO
+
+    from corpusdesk.corpus import (
+        create_corpus,
+        import_document,
+    )
+
+    db = app.config["DATABASE"]
+    query = dict(query)
+
+    if endpoint == "patterns":
+
+        pytest.importorskip("spacy")
+        pytest.importorskip("en_core_web_sm")
+
+        from corpusdesk.annotation import annotate_document
+
+        document_id = import_document(
+            corpus_id,
+            "Export Text",
+            "Human language matters.",
+            engine="spacy",
+            db_path=db,
+        )
+
+        annotate_document(document_id, db_path=db)
+
+    else:
+
+        import_document(
+            corpus_id,
+            "Export Text",
+            "Human language matters.",
+            db_path=db,
+        )
+
+    if endpoint == "comparison":
+
+        other_id = create_corpus(
+            "Export Comparison",
+            db_path=db,
+        )
+
+        import_document(
+            other_id,
+            "Second Text",
+            "Language shapes cognition.",
+            db_path=db,
+        )
+
+        query["other_id"] = other_id
+
+    query["download"] = "csv"
+
+    response = client.get(
+        f"/corpora/{corpus_id}/{endpoint}",
+        query_string=query,
+    )
+
+    assert response.status_code == 200
+    assert response.mimetype == "text/csv"
+
+    assert "attachment" in (
+        response.headers["Content-Disposition"]
+    )
+
+    rows = list(csv.DictReader(
+        StringIO(response.get_data(as_text=True))
+    ))
+
+    assert rows
+    assert column in rows[0]
+
+    assert any(
+        row[column].lower() == "language"
+        for row in rows
+    )
+
+
+def test_analysis_navigation(client, corpus_id):
+
+    from html.parser import HTMLParser
+
+    class LinkInspector(HTMLParser):
+
+        def __init__(self):
+            super().__init__()
+            self.inside_link = False
+            self.tool_links = []
+
+        def handle_starttag(self, tag, attrs):
+
+            if tag == "a":
+
+                assert not self.inside_link
+                self.inside_link = True
+
+                attributes = dict(attrs)
+
+                if "tool-card" in (
+                    attributes.get("class", "").split()
+                ):
+                    self.tool_links.append(
+                        attributes.get("href")
+                    )
+
+        def handle_endtag(self, tag):
+
+            if tag == "a":
+                self.inside_link = False
+
+    response = client.get(f"/corpora/{corpus_id}")
+
+    assert response.status_code == 200
+
+    inspector = LinkInspector()
+
+    inspector.feed(
+        response.get_data(as_text=True)
+    )
+
+    assert not inspector.inside_link
+
+    expected = {
+        f"/corpora/{corpus_id}/{endpoint}"
+        for endpoint in (
+            "concordance",
+            "frequencies",
+            "patterns",
+            "collocations",
+            "comparison",
+        )
+    }
+
+    assert len(inspector.tool_links) == 5
+    assert set(inspector.tool_links) == expected

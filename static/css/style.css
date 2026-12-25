@@ -509,3 +509,97 @@ dd {
         gap: 8px;
     }
 }
+
+
+
+/* Research workspace refinement */
+
+.tool-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit, minmax(min(100%, 280px), 1fr)
+    );
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.tool-grid > .tool-card {
+    display: block;
+    min-width: 0;
+    margin: 0;
+    padding: 22px;
+    border: 1px solid #dce3ec;
+    border-radius: 10px;
+    background: #f8fafc;
+    text-decoration: none;
+    transition:
+        background 150ms ease,
+        border-color 150ms ease,
+        box-shadow 150ms ease;
+}
+
+.tool-grid > .tool-card:hover {
+    background: #ffffff;
+    border-color: #8ba7c8;
+    box-shadow: 0 4px 12px rgba(22, 38, 58, 0.06);
+}
+
+.tool-grid > .tool-card h3 {
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.tool-grid > .tool-card p {
+    margin: 0;
+    line-height: 1.65;
+}
+
+button.button-secondary {
+    background: #ffffff;
+    color: #285589;
+    border: 1px solid #b7c8db;
+    margin: 8px 0;
+}
+
+button.button-secondary:hover {
+    background: #edf3fa;
+    border-color: #285589;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid #93b5dc;
+    outline-offset: 3px;
+}
+
+.table-container {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+table th {
+    white-space: nowrap;
+}
+
+table tbody tr:hover {
+    background: #f8fafc;
+}
+
+@media (max-width: 600px) {
+    .tool-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tool-grid > .tool-card {
+        padding: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tool-grid > .tool-card {
+        transition: none;
+    }
+}
