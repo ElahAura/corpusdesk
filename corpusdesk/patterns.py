@@ -9,6 +9,10 @@ from contextlib import closing
 from dataclasses import dataclass
 from typing import Literal
 
+import unicodedata
+
+from corpusdesk.corpus import PROCESSING_POLICY_VERSION
+
 from corpusdesk.database import (
     DEFAULT_DB_PATH,
     get_connection,
@@ -128,6 +132,8 @@ def search_patterns(
 
     parameters = {
         "corpus_id": corpus_id,
+        "policy_version": PROCESSING_POLICY_VERSION,
+        "unicode_version": unicodedata.unidata_version,
         "document_id": document_id,
         "window": window,
         "limit": limit,
@@ -231,6 +237,8 @@ def search_patterns(
             WHERE d.corpus_id = :corpus_id
 
               AND p.engine = 'spacy'
+              AND p.policy_version = :policy_version
+              AND p.unicode_version = :unicode_version
 
               AND (
                   :document_id IS NULL

@@ -5,6 +5,10 @@
 
 from contextlib import closing
 
+import unicodedata
+
+from corpusdesk.corpus import PROCESSING_POLICY_VERSION
+
 from corpusdesk.database import (
     DEFAULT_DB_PATH,
     get_connection,
@@ -29,6 +33,8 @@ def lexical_statistics(
         "corpus_id": corpus_id,
         "engine": engine,
         "engine_version": get_engine_version(engine),
+        "policy_version": PROCESSING_POLICY_VERSION,
+        "unicode_version": unicodedata.unidata_version,
         "document_id": document_id,
     }
 
@@ -59,6 +65,8 @@ def lexical_statistics(
           AND p.engine = :engine
 
           AND p.engine_version = :engine_version
+          AND p.policy_version = :policy_version
+          AND p.unicode_version = :unicode_version
 
           AND (
               :document_id IS NULL

@@ -5,6 +5,10 @@
 
 from contextlib import closing
 
+import unicodedata
+
+from corpusdesk.corpus import PROCESSING_POLICY_VERSION
+
 from corpusdesk.database import (
     DEFAULT_DB_PATH,
     get_connection,
@@ -57,6 +61,8 @@ def search_concordance(
         "document_id": document_id,
         "engine": engine,
         "engine_version": get_engine_version(engine),
+        "policy_version": PROCESSING_POLICY_VERSION,
+        "unicode_version": unicodedata.unidata_version,
         "first_form": forms[0],
         "phrase_length": len(forms) - 1,
         "window": window,
@@ -118,6 +124,8 @@ def search_concordance(
               AND p.engine = :engine
 
               AND p.engine_version = :engine_version
+          AND p.policy_version = :policy_version
+          AND p.unicode_version = :unicode_version
 
               AND (
                   :document_id IS NULL

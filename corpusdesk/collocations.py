@@ -7,6 +7,10 @@ from collections import Counter
 from contextlib import closing
 from math import log2
 
+import unicodedata
+
+from corpusdesk.corpus import PROCESSING_POLICY_VERSION
+
 from corpusdesk.database import (
     DEFAULT_DB_PATH,
     get_connection,
@@ -60,6 +64,8 @@ def collocation_statistics(
         "document_id": document_id,
         "engine": engine,
         "engine_version": get_engine_version(engine),
+        "policy_version": PROCESSING_POLICY_VERSION,
+        "unicode_version": unicodedata.unidata_version,
     }
 
     sql = """
@@ -93,6 +99,8 @@ def collocation_statistics(
 
           AND p.engine = :engine
           AND p.engine_version = :engine_version
+          AND p.policy_version = :policy_version
+          AND p.unicode_version = :unicode_version
 
           AND (
               :document_id IS NULL

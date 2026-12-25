@@ -6,6 +6,10 @@
 from contextlib import closing
 from functools import lru_cache
 
+import unicodedata
+
+from corpusdesk.corpus import PROCESSING_POLICY_VERSION
+
 from corpusdesk.database import (
     DEFAULT_DB_PATH,
     get_connection,
@@ -54,7 +58,9 @@ def annotate_document(
                 SELECT
                     d.content,
                     p.engine,
-                    p.engine_version
+                    p.engine_version,
+                    p.policy_version,
+                    p.unicode_version
                 FROM documents AS d
                 LEFT JOIN document_processing AS p
                     ON d.document_id = p.document_id
@@ -78,6 +84,19 @@ def annotate_document(
                 raise ValueError(
                     "The document was processed with a "
                     "different spaCy version."
+                )
+
+
+            if document["policy_version"] != PROCESSING_POLICY_VERSION:
+                raise ValueError(
+                    "Incompatible tokenization policy version. "
+                    "Reimport the document before annotation."
+                )
+
+            if document["unicode_version"] != unicodedata.unidata_version:
+                raise ValueError(
+                    "Incompatible Unicode version. "
+                    "Reimport the document before annotation."
                 )
 
             stored_tokens = connection.execute(
