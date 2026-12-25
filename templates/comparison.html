@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+{# AI-assisted comparative analysis dashboard. #}
+
+{% block title %}Corpus Comparison | CorpusDesk{% endblock %}
+
+{% block content %}
+
+<a class="back-link"
+   href="{{ url_for('corpus_detail', corpus_id=corpus.corpus_id) }}">
+    ← Return to corpus
+</a>
+
+<header class="page-header">
+    <p class="eyebrow">COMPARATIVE CORPUS LINGUISTICS</p>
+    <h1>Corpus Comparison</h1>
+    <p>Compare vocabulary and lexical distributions.</p>
+</header>
+
+<section class="panel">
+
+    <h2>Comparison configuration</h2>
+
+    <p><strong>Corpus A:</strong> {{ corpus.name }}</p>
+
+    {% if alternatives %}
+
+    <form method="get">
+
+        <label for="other_id">Corpus B</label>
+
+        <select id="other_id" name="other_id" required>
+
+            <option value="">Select another corpus</option>
+
+            {% for item in alternatives %}
+
+                <option value="{{ item.corpus_id }}"
+                    {% if other_id == item.corpus_id | string %}
+                        selected
+                    {% endif %}>
+                    {{ item.name }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <div class="form-grid">
+
+            <div>
+
+                <label for="engine">Processing engine</label>
+
+                <select id="engine" name="engine">
+
+                    <option value="custom"
+                        {% if engine == 'custom' %}selected{% endif %}>
+                        CorpusDesk — Rule-based
+                    </option>
+
+                    {% if spacy_available %}
+
+                    <option value="spacy"
+                        {% if engine == 'spacy' %}selected{% endif %}>
+                        spaCy — English tokenizer
+                    </option>
+
+                    {% endif %}
+
+                </select>
+
+            </div>
+
+            <div>
+
+                <label for="limit">Maximum displayed words</label>
+
+                <input type="number"
+                       id="limit"
+                       name="limit"
+                       value="{{ limit }}"
+                       min="1"
+                       max="500">
+
+            </div>
+
+        </div>
+
+        <p class="hint">
+            Both corpora must use compatible processing
+            engines, engine versions, tokenization policies
+            and Unicode versions.
+        </p>
+
+        <button type="submit">Compare corpora</button>
+
+    </form>
+
+    {% else %}
+
+        <p>Create another corpus before running a comparison.</p>
+
+    {% endif %}
+
+</section>
+
+{% if error %}
+
+    <div class="notice error">{{ error }}</div>
+
+{% elif statistics %}
+
+<section class="panel">
+
+    <h2>Corpus overview</h2>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th>{{ corpus.name }}</th>
+                    <th>{{ other.name }}</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>Word tokens</td>
+                    <td>{{ statistics.total_a }}</td>
+                    <td>{{ statistics.total_b }}</td>
+                </tr>
+
+                <tr>
+                    <td>Vocabulary size</td>
+                    <td>{{ statistics.types_a }}</td>
+                    <td>{{ statistics.types_b }}</td>
+                </tr>
+
+                <tr>
+                    <td>Exclusive word types</td>
+                    <td>{{ statistics.exclusive_a }}</td>
+                    <td>{{ statistics.exclusive_b }}</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<section class="metrics">
+
+    <article class="metric">
+        <span>Shared vocabulary</span>
+        <strong>{{ statistics.shared_types }}</strong>
+    </article>
+
+    <article class="metric">
+        <span>Combined vocabulary</span>
+        <strong>{{ statistics.union_types }}</strong>
+    </article>
+
+    <article class="metric">
+        <span>Jaccard similarity</span>
+        <strong>
+            {% if statistics.jaccard is not none %}
+                {{ "%.2f" | format(statistics.jaccard * 100) }}%
+            {% else %}
+                N/A
+            {% endif %}
+        </strong>
+    </article>
+
+</section>
+
+{% if not statistics.comparable %}
+
+<section class="panel">
+    <p>
+        At least one corpus has no eligible word tokens.
+        Normalised frequency differences cannot be calculated.
+    </p>
+</section>
+
+{% else %}
+
+<section class="panel">
+
+    <h2>Largest lexical frequency differences</h2>
+
+    <p class="hint">
+        Positive differences favour Corpus A.
+        Negative differences favour Corpus B.
+    </p>
+
+    {% set maximum = statistics.words | map(attribute='difference')
+       | map('abs') | max %}
+
+    <div class="comparison-chart">
+
+        {% for item in statistics.words[:10] %}
+
+        <div class="comparison-row">
+
+            <span class="frequency-word">{{ item.word }}</span>
+
+            <div class="difference-track">
+
+                {% if item.difference < 0 %}
+
+                    <div class="difference-negative"
+                         style="width: {{ (item.difference | abs) / (maximum or 1) * 50 }}%">
+                    </div>
+
+                {% else %}
+
+                    <div class="difference-positive"
+                         style="width: {{ item.difference / (maximum or 1) * 50 }}%">
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <span class="frequency-value">
+                {{ "%+.1f" | format(item.difference) }}
+            </span>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <p class="hint">
+        Frequency difference per million words.
+    </p>
+
+</section>
+
+{% endif %}
+
+<section class="panel">
+
+    <h2>Comparative frequency table</h2>
+
+    <p class="hint">
+        Showing {{ statistics.words | length }}
+        of {{ statistics.union_types }} word types.
+        Ranked by absolute normalised frequency difference.
+    </p>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Word</th>
+                    <th>Count A</th>
+                    <th>Count B</th>
+                    <th>Per million A</th>
+                    <th>Per million B</th>
+                    <th>Difference (A − B)</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in statistics.words %}
+
+                <tr>
+
+                    <td>{{ item.word }}</td>
+
+                    <td>{{ item.count_a }}</td>
+                    <td>{{ item.count_b }}</td>
+
+                    <td>
+                        {{ "%.2f" | format(item.rate_a)
+                           if item.rate_a is not none else "N/A" }}
+                    </td>
+
+                    <td>
+                        {{ "%.2f" | format(item.rate_b)
+                           if item.rate_b is not none else "N/A" }}
+                    </td>
+
+                    <td>
+                        {{ "%+.2f" | format(item.difference)
+                           if item.difference is not none else "N/A" }}
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6">No eligible vocabulary found.</td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<section class="panel">
+
+    <h2>Interpretation notes</h2>
+
+    <p>
+        Jaccard similarity measures overlap in observed
+        word types, not semantic similarity.
+    </p>
+
+    <p>
+        Vocabulary overlap is sensitive to corpus size.
+        Normalised frequency differences are descriptive
+        and do not establish statistical significance.
+    </p>
+
+</section>
+
+{% endif %}
+
+{% endblock %}

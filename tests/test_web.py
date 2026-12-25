@@ -463,3 +463,68 @@ def test_invalid_collocation_frequency(client, corpus_id):
 
     assert response.status_code == 200
     assert b"Minimum frequency must be positive" in response.data
+
+
+def test_comparison_page(client, corpus_id):
+
+    response = client.get(
+        f"/corpora/{corpus_id}/comparison"
+    )
+
+    assert response.status_code == 200
+    assert b"Corpus Comparison" in response.data
+
+
+def test_comparison_results(client, app, corpus_id):
+
+    from corpusdesk.corpus import create_corpus, import_document
+
+    db = app.config["DATABASE"]
+
+    other_id = create_corpus(
+        "Comparison Corpus",
+        db_path=db,
+    )
+
+    import_document(
+        corpus_id,
+        "Text A",
+        "language cognition",
+        db_path=db,
+    )
+
+    import_document(
+        other_id,
+        "Text B",
+        "language learning",
+        db_path=db,
+    )
+
+    response = client.get(
+        f"/corpora/{corpus_id}/comparison",
+        query_string={"other_id": other_id},
+    )
+
+    assert response.status_code == 200
+    assert b"33.33%" in response.data
+    assert b"Comparison Corpus" in response.data
+
+
+def test_comparison_same_corpus(client, corpus_id):
+
+    response = client.get(
+        f"/corpora/{corpus_id}/comparison",
+        query_string={"other_id": corpus_id},
+    )
+
+    assert response.status_code == 200
+    assert b"Select two different corpora" in response.data
+
+
+def test_comparison_missing_corpus(client):
+
+    response = client.get(
+        "/corpora/999/comparison"
+    )
+
+    assert response.status_code == 404

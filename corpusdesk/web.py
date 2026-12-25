@@ -15,6 +15,8 @@ from corpusdesk.patterns import search_patterns
 
 from corpusdesk.collocations import collocation_statistics
 
+from corpusdesk.comparison import compare_corpora 
+
 from corpusdesk.annotation import (
     annotate_document,
     get_annotation_provenance,
@@ -585,5 +587,77 @@ def create_app(test_config=None):
             limit=limit,
             error=error,
         )
+    @app.get("/corpora/<int:corpus_id>/comparison")
+    def comparison(corpus_id):
+
+        corpus = get_corpus(
+            corpus_id,
+            app.config["DATABASE"],
+        )
+
+        if corpus is None:
+            abort(404)
+
+        alternatives = [
+            item
+            for item in list_corpora(app.config["DATABASE"])
+            if item["corpus_id"] != corpus_id
+        ]
+
+        other_id = request.args.get("other_id", "")
+        engine = request.args.get("engine", "custom")
+        limit = request.args.get("limit", "100")
+
+        other = None
+        statistics = None
+        error = None
+
+        if other_id:
+
+            try:
+
+                if engine not in {"custom", "spacy"}:
+                    raise ValueError(
+                        "Unsupported processing engine."
+                    )
+
+                if engine == "spacy" and not spacy_available:
+                    raise ValueError("spaCy is not installed.")
+
+                selected_id = int(other_id)
+
+                other = get_corpus(
+                    selected_id,
+                    app.config["DATABASE"],
+                )
+
+                if other is None:
+                    raise ValueError(
+                        "Comparison corpus does not exist."
+                    )
+
+                statistics = compare_corpora(
+                    corpus_a=corpus_id,
+                    corpus_b=selected_id,
+                    engine=engine,
+                    limit=int(limit),
+                    db_path=app.config["DATABASE"],
+                )
+
+            except (ValueError, RuntimeError) as exc:
+
+                error = str(exc)
+
+        return render_template(
+            "comparison.html",
+            corpus=corpus,
+            alternatives=alternatives,
+            other=other,
+            other_id=other_id,
+            engine=engine,
+            limit=limit,
+            statistics=statistics,
+            error=error,
+        ) 
 
     return app
