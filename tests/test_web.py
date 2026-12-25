@@ -13,6 +13,7 @@ from corpusdesk.corpus import (
     list_corpora,
     list_documents,
     get_document,
+    import_document,
 )
 
 
@@ -291,6 +292,121 @@ def test_frequencies_missing_corpus(client):
 
     response = client.get(
         "/corpora/999/frequencies"
+    )
+
+    assert response.status_code == 404
+
+
+def test_annotations_page(client, app, corpus_id):
+
+    document_id = import_document(
+        corpus_id,
+        "Annotation Text",
+        "Language matters.",
+        db_path=app.config["DATABASE"],
+    )
+
+    response = client.get(
+        f"/documents/{document_id}/annotations"
+    )
+
+    assert response.status_code == 200
+    assert b"Linguistic Annotations" in response.data
+
+
+def test_automatic_annotation_route(
+    client,
+    app,
+    corpus_id,
+    csrf,
+):
+
+    pytest.importorskip("spacy")
+    pytest.importorskip("en_core_web_sm")
+
+    document_id = import_document(
+        corpus_id,
+        "Annotation Text",
+        "Researchers investigated language.",
+        engine="spacy",
+        db_path=app.config["DATABASE"],
+    )
+
+    response = client.post(
+        f"/documents/{document_id}/annotations",
+        data={"csrf_token": csrf},
+        follow_redirects=True,
+    )
+
+    assert response.status_code == 200
+    assert b"Successfully annotated 4 tokens" in response.data
+    assert b"en_core_web_sm" in response.data
+
+
+def test_annotation_missing_document(client):
+
+    response = client.get(
+        "/documents/999/annotations"
+    )
+
+    assert response.status_code == 404
+
+
+def test_patterns_page(client, corpus_id):
+
+    response = client.get(
+        f"/corpora/{corpus_id}/patterns"
+    )
+
+    assert response.status_code == 200
+    assert b"Grammatical Pattern Explorer" in response.data
+
+
+def test_pattern_search_route(client, app, corpus_id):
+
+    pytest.importorskip("spacy")
+    pytest.importorskip("en_core_web_sm")
+
+    from corpusdesk.annotation import annotate_document
+
+    document_id = import_document(
+        corpus_id,
+        "Pattern Test",
+        "The human mind processes information.",
+        engine="spacy",
+        db_path=app.config["DATABASE"],
+    )
+
+    annotate_document(
+        document_id,
+        db_path=app.config["DATABASE"],
+    )
+
+    response = client.get(
+        f"/corpora/{corpus_id}/patterns",
+        query_string={"pattern": '"human"'},
+    )
+
+    assert response.status_code == 200
+    assert b"Showing 1" in response.data
+    assert b"Pattern Test" in response.data
+
+
+def test_invalid_pattern_route(client, corpus_id):
+
+    response = client.get(
+        f"/corpora/{corpus_id}/patterns",
+        query_string={"pattern": "INVALID"},
+    )
+
+    assert response.status_code == 200
+    assert b"Unsupported POS tag" in response.data
+
+
+def test_patterns_missing_corpus(client):
+
+    response = client.get(
+        "/corpora/999/patterns"
     )
 
     assert response.status_code == 404

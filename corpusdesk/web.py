@@ -11,6 +11,14 @@ from pathlib import Path
 from corpusdesk.concordance import search_concordance 
 from corpusdesk.lexical import lexical_statistics
 
+from corpusdesk.patterns import search_patterns 
+
+from corpusdesk.annotation import (
+    annotate_document,
+    get_annotation_provenance,
+    list_annotated_tokens,
+) 
+
 from flask import (
     Flask,
     abort,
@@ -370,6 +378,125 @@ def create_app(test_config=None):
             engine=engine,
             document_filter=document_filter,
             limit=limit,
+            error=error,
+        )
+    @app.get("/documents/<int:document_id>/annotations")
+    def annotations(document_id):
+
+        document = get_document(
+            document_id,
+            app.config["DATABASE"],
+        )
+
+        if document is None:
+            abort(404)
+
+        provenance = get_annotation_provenance(
+            document_id,
+            app.config["DATABASE"],
+        )
+
+        tokens = list_annotated_tokens(
+            document_id,
+            db_path=app.config["DATABASE"],
+        )
+
+        return render_template(
+            "annotations.html",
+            document=document,
+            provenance=provenance,
+            tokens=tokens,
+        )
+
+    @app.post("/documents/<int:document_id>/annotations")
+    def run_annotations(document_id):
+
+        if get_document(
+            document_id,
+            app.config["DATABASE"],
+        ) is None:
+            abort(404)
+
+        try:
+
+            count = annotate_document(
+                document_id,
+                app.config["DATABASE"],
+            )
+
+            flash(
+                f"Successfully annotated {count} tokens.",
+                "success",
+            )
+
+        except (ValueError, RuntimeError) as exc:
+
+            flash(str(exc), "error")
+
+        return redirect(
+            url_for(
+                "annotations",
+                document_id=document_id,
+            ),
+            code=303,
+        ) 
+    @app.get("/corpora/<int:corpus_id>/patterns")
+    def patterns(corpus_id):
+
+        corpus = get_corpus(
+            corpus_id,
+            app.config["DATABASE"],
+        )
+
+        if corpus is None:
+            abort(404)
+
+        documents = list_documents(
+            corpus_id,
+            app.config["DATABASE"],
+        )
+
+        documents = [
+            document
+            for document in documents
+            if document["engine"] == "spacy"
+        ]
+
+        pattern = request.args.get("pattern", "")
+        window = request.args.get("window", "5")
+        document_filter = request.args.get("document_id", "")
+
+        results = []
+        error = None
+
+        if pattern.strip():
+
+            try:
+
+                results = search_patterns(
+                    corpus_id=corpus_id,
+                    pattern=pattern,
+                    window=int(window),
+                    document_id=(
+                        int(document_filter)
+                        if document_filter
+                        else None
+                    ),
+                    db_path=app.config["DATABASE"],
+                )
+
+            except ValueError as exc:
+
+                error = str(exc)
+
+        return render_template(
+            "patterns.html",
+            corpus=corpus,
+            documents=documents,
+            pattern=pattern,
+            window=window,
+            document_filter=document_filter,
+            results=results,
             error=error,
         )
 

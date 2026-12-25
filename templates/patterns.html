@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{# AI-assisted initial symbolic query interface. #}
+
+{% block title %}Pattern Explorer | CorpusDesk{% endblock %}
+
+{% block content %}
+
+<a class="back-link"
+   href="{{ url_for(
+       'corpus_detail',
+       corpus_id=corpus.corpus_id
+   ) }}">
+    ← Return to corpus
+</a>
+
+<header class="page-header">
+    <p class="eyebrow">SYMBOLIC LINGUISTIC ANALYSIS</p>
+
+    <h1>Grammatical Pattern Explorer</h1>
+
+    <p>{{ corpus.name }}</p>
+</header>
+
+<section class="panel">
+
+    <h2>Pattern configuration</h2>
+
+    <form method="get">
+
+        <label for="pattern">Linguistic pattern</label>
+
+        <input id="pattern"
+               name="pattern"
+               value="{{ pattern }}"
+               placeholder='e.g. "the" ADJ NOUN'
+               maxlength="300"
+               required>
+
+        <div class="form-grid">
+
+            <div>
+
+                <label for="window">Context window</label>
+
+                <input type="number"
+                       id="window"
+                       name="window"
+                       value="{{ window }}"
+                       min="0"
+                       max="30">
+
+            </div>
+
+            <div>
+
+                <label for="document_id">
+                    Document filter
+                </label>
+
+                <select id="document_id"
+                        name="document_id">
+
+                    <option value="">All documents</option>
+
+                    {% for document in documents %}
+
+                        <option value="{{ document.document_id }}"
+                            {% if document_filter == document.document_id | string %}
+                                selected
+                            {% endif %}>
+
+                            {{ document.title }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <p class="hint">
+            Only automatically annotated spaCy documents
+            participate in grammatical pattern searches.
+            Punctuation interrupts matching sequences.
+        </p>
+
+        <button type="submit">Search patterns</button>
+
+    </form>
+
+</section>
+
+<section class="panel">
+
+    <h2>Query language reference</h2>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Pattern</th>
+                    <th>Interpretation</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td><code>ADJ NOUN</code></td>
+                    <td>Adjective followed by noun</td>
+                </tr>
+
+                <tr>
+                    <td><code>DET ADJ NOUN</code></td>
+                    <td>Determiner, adjective and noun</td>
+                </tr>
+
+                <tr>
+                    <td><code>NOUN VERB</code></td>
+                    <td>Noun followed by verb</td>
+                </tr>
+
+                <tr>
+                    <td><code>"the" ADJ NOUN</code></td>
+                    <td>Literal word and grammatical categories</td>
+                </tr>
+
+                <tr>
+                    <td><code>VERB * NOUN</code></td>
+                    <td>Verb, one intervening token and noun</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% if error %}
+
+    <div class="notice error">{{ error }}</div>
+
+{% elif pattern.strip() %}
+
+<section class="panel">
+
+    <h2>Matching grammatical sequences</h2>
+
+    <p>
+        Showing {{ results | length }} matches.
+
+        {% if results | length == 200 %}
+            Results are limited to 200 matches.
+        {% endif %}
+    </p>
+
+    <div class="table-container">
+
+        <table class="kwic-table">
+
+            <thead>
+
+                <tr>
+                    <th>Document</th>
+                    <th>Left context</th>
+                    <th>Matching sequence</th>
+                    <th>Right context</th>
+                    <th>POS sequence</th>
+                    <th>Model version</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for result in results %}
+
+                    <tr>
+
+                        <td>
+                            <a href="{{ url_for(
+                                'document_detail',
+                                document_id=result.document_id
+                            ) }}">
+                                {{ result.title }}
+                            </a>
+                        </td>
+
+                        <td class="kwic-left">
+                            {{- result.left_context -}}
+                        </td>
+
+                        <td class="kwic-keyword">
+                            {{- result.keyword -}}
+                        </td>
+
+                        <td class="kwic-right">
+                            {{- result.right_context -}}
+                        </td>
+
+                        <td>
+
+                            {% for tag in result.pos_sequence.split() %}
+
+                                <span class="pos-tag pos-{{ tag }}">
+                                    {{ tag }}
+                                </span>
+
+                            {% endfor %}
+
+                        </td>
+
+                        <td>
+                            {{ result.model_name }}
+                            {{ result.model_version }}
+                        </td>
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="6">
+                            No matching annotated sequences found.
+                            Check that your documents have
+                            generated linguistic annotations.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <p class="hint">
+        Results depend on automatic model predictions.
+        Different annotation model versions may produce
+        different grammatical classifications.
+    </p>
+
+</section>
+
+{% endif %}
+
+{% endblock %}
