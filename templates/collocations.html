@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{# AI-assisted collocation analysis interface. #}
+
+{% block title %}Collocations | CorpusDesk{% endblock %}
+
+{% block content %}
+
+<a class="back-link"
+   href="{{ url_for('corpus_detail', corpus_id=corpus.corpus_id) }}">
+    ← Return to corpus
+</a>
+
+<header class="page-header">
+    <p class="eyebrow">STATISTICAL CORPUS ANALYSIS</p>
+    <h1>Collocation Explorer</h1>
+    <p>{{ corpus.name }} · Adjacent lexical associations</p>
+</header>
+
+<section class="panel">
+
+    <h2>Analysis configuration</h2>
+
+    <form method="get">
+
+        <label for="focus">Focus word (optional)</label>
+
+        <input id="focus"
+               name="focus"
+               value="{{ focus }}"
+               maxlength="300"
+               placeholder="e.g. language">
+
+        <div class="form-grid">
+
+            <div>
+                <label for="engine">Processing engine</label>
+
+                <select id="engine" name="engine">
+
+                    <option value="custom"
+                        {% if engine == 'custom' %}selected{% endif %}>
+                        CorpusDesk — Rule-based
+                    </option>
+
+                    {% if spacy_available %}
+                    <option value="spacy"
+                        {% if engine == 'spacy' %}selected{% endif %}>
+                        spaCy — English tokenizer
+                    </option>
+                    {% endif %}
+
+                </select>
+            </div>
+
+            <div>
+                <label for="min_count">Minimum frequency</label>
+
+                <input type="number"
+                       id="min_count"
+                       name="min_count"
+                       value="{{ min_count }}"
+                       min="1"
+                       required>
+            </div>
+
+            <div>
+                <label for="ranking">Ranking method</label>
+
+                <select id="ranking" name="ranking">
+
+                    <option value="pmi"
+                        {% if ranking == 'pmi' %}selected{% endif %}>
+                        Pointwise mutual information
+                    </option>
+
+                    <option value="frequency"
+                        {% if ranking == 'frequency' %}selected{% endif %}>
+                        Raw frequency
+                    </option>
+
+                </select>
+            </div>
+
+            <div>
+                <label for="limit">Maximum results</label>
+
+                <input type="number"
+                       id="limit"
+                       name="limit"
+                       value="{{ limit }}"
+                       min="1"
+                       max="500">
+            </div>
+
+        </div>
+
+        <label for="document_id">Document filter</label>
+
+        <select id="document_id" name="document_id">
+
+            <option value="">All documents</option>
+
+            {% for document in documents %}
+
+                <option value="{{ document.document_id }}"
+                    {% if document_filter == document.document_id | string %}
+                        selected
+                    {% endif %}>
+
+                    {{ document.title }}
+                    ({{ document.engine or 'Unknown' }})
+
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <p class="hint">
+            Only consecutive word tokens are included.
+            Punctuation, numbers and document boundaries
+            interrupt collocations.
+        </p>
+
+        <button type="submit">Analyse collocations</button>
+
+    </form>
+
+</section>
+
+{% if error %}
+
+    <div class="notice error">{{ error }}</div>
+
+{% elif statistics %}
+
+<section class="metrics">
+
+    <article class="metric">
+        <span>Total word pairs</span>
+        <strong>{{ statistics.total_pairs }}</strong>
+    </article>
+
+    <article class="metric">
+        <span>Unique word pairs</span>
+        <strong>{{ statistics.unique_pairs }}</strong>
+    </article>
+
+    <article class="metric">
+        <span>Pairs meeting filters</span>
+        <strong>{{ statistics.eligible_pairs }}</strong>
+    </article>
+
+    <article class="metric">
+        <span>Displayed results</span>
+        <strong>{{ statistics.collocations | length }}</strong>
+    </article>
+
+</section>
+
+<section class="panel">
+
+    <h2>Lexical association results</h2>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Left word</th>
+                    <th>Right word</th>
+                    <th>Frequency</th>
+                    <th>Expected count</th>
+                    <th>Per million pairs</th>
+                    <th>PMI (bits)</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for item in statistics.collocations %}
+
+                <tr>
+                    <td>{{ item.left_word }}</td>
+                    <td>{{ item.right_word }}</td>
+                    <td>{{ item.frequency }}</td>
+
+                    <td>
+                        {{ "%.4f" | format(item.expected_count) }}
+                    </td>
+
+                    <td>
+                        {{ "%.2f" | format(item.per_million) }}
+                    </td>
+
+                    <td>
+                        {{ "%.4f" | format(item.pmi) }}
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6">
+                        No eligible word pairs found.
+                        Try lowering the minimum frequency to 1.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<section class="panel">
+
+    <h2>Interpretation and methodology</h2>
+
+    <p>
+        PMI measures how frequently two words occur
+        together relative to an independence baseline.
+    </p>
+
+    <p>
+        Positive values indicate positive association.
+        Negative values indicate negative association.
+    </p>
+
+    <p>
+        PMI may assign high scores to rare word pairs.
+        Apply an appropriate minimum-frequency threshold.
+    </p>
+
+    <p>
+        Scores are descriptive association measures,
+        not tests of statistical significance.
+    </p>
+
+    <p>
+        Joint and marginal frequencies are calculated
+        before applying the focus-word and frequency filters.
+    </p>
+
+</section>
+
+{% endif %}
+
+{% endblock %}

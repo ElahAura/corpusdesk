@@ -13,6 +13,8 @@ from corpusdesk.lexical import lexical_statistics
 
 from corpusdesk.patterns import search_patterns 
 
+from corpusdesk.collocations import collocation_statistics
+
 from corpusdesk.annotation import (
     annotate_document,
     get_annotation_provenance,
@@ -497,6 +499,90 @@ def create_app(test_config=None):
             window=window,
             document_filter=document_filter,
             results=results,
+            error=error,
+        )
+    @app.get("/corpora/<int:corpus_id>/collocations")
+    def collocations(corpus_id):
+
+        corpus = get_corpus(
+            corpus_id,
+            app.config["DATABASE"],
+        )
+
+        if corpus is None:
+            abort(404)
+
+        documents = list_documents(
+            corpus_id,
+            app.config["DATABASE"],
+        )
+
+        engine = request.args.get("engine", "custom")
+        document_filter = request.args.get("document_id", "")
+        focus = request.args.get("focus", "")
+        min_count = request.args.get("min_count", "2")
+        ranking = request.args.get("ranking", "pmi")
+        limit = request.args.get("limit", "100")
+
+        statistics = None
+        error = None
+
+        try:
+
+            if engine not in {"custom", "spacy"}:
+                raise ValueError("Unsupported processing engine.")
+
+            if engine == "spacy" and not spacy_available:
+                raise ValueError("spaCy is not installed.")
+
+            selected_document = (
+                int(document_filter)
+                if document_filter
+                else None
+            )
+
+            if selected_document is not None:
+
+                selected = next(
+                    (
+                        d for d in documents
+                        if d["document_id"] == selected_document
+                    ),
+                    None,
+                )
+
+                if selected is None or selected["engine"] != engine:
+                    raise ValueError(
+                        "Select a document processed with "
+                        "the chosen engine."
+                    )
+
+            statistics = collocation_statistics(
+                corpus_id=corpus_id,
+                engine=engine,
+                document_id=selected_document,
+                focus=focus,
+                min_count=int(min_count),
+                ranking=ranking,
+                limit=int(limit),
+                db_path=app.config["DATABASE"],
+            )
+
+        except (ValueError, RuntimeError) as exc:
+
+            error = str(exc)
+
+        return render_template(
+            "collocations.html",
+            corpus=corpus,
+            documents=documents,
+            statistics=statistics,
+            engine=engine,
+            document_filter=document_filter,
+            focus=focus,
+            min_count=min_count,
+            ranking=ranking,
+            limit=limit,
             error=error,
         )
 

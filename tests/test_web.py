@@ -410,3 +410,56 @@ def test_patterns_missing_corpus(client):
     )
 
     assert response.status_code == 404
+
+
+def test_collocations_page(client, corpus_id):
+
+    response = client.get(
+        f"/corpora/{corpus_id}/collocations"
+    )
+
+    assert response.status_code == 200
+    assert b"Collocation Explorer" in response.data
+
+
+def test_collocation_results(client, app, corpus_id):
+
+    import_document(
+        corpus_id,
+        "Collocation Text",
+        "Human language. Human language.",
+        db_path=app.config["DATABASE"],
+    )
+
+    response = client.get(
+        f"/corpora/{corpus_id}/collocations",
+        query_string={
+            "focus": "language",
+            "min_count": "2",
+        },
+    )
+
+    assert response.status_code == 200
+    assert b"human" in response.data
+    assert b"language" in response.data
+    assert b"0.0000" in response.data
+
+
+def test_collocations_missing_corpus(client):
+
+    response = client.get(
+        "/corpora/999/collocations"
+    )
+
+    assert response.status_code == 404
+
+
+def test_invalid_collocation_frequency(client, corpus_id):
+
+    response = client.get(
+        f"/corpora/{corpus_id}/collocations",
+        query_string={"min_count": "0"},
+    )
+
+    assert response.status_code == 200
+    assert b"Minimum frequency must be positive" in response.data
